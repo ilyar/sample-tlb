@@ -17,3 +17,5 @@ coverage
 *.sw?
 
 /public/social/preview.png
+
+/public/tlbc/

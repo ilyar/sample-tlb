@@ -6,7 +6,7 @@ import { MainPage, testData } from './app';
 
 async function openBoc(page: Page, schema: string, boc: string) {
     await page.goto('./');
-    await expect(page.locator('#data')).toContainText('Message');
+    await expect(page.locator('#data')).toContainText('Counter');
     await page.locator('#schema').fill(schema);
     await page.locator('#boc').fill(boc);
 }
@@ -22,10 +22,14 @@ test.describe('UI Functionality E2E Tests', () => {
     test('opens documentation samples with their schema, source and BoC', async ({ page }) => {
         const picker = page.getByRole('combobox', { name: 'Sample schemas' });
         const source = page.locator('#sample-source');
-        await expect(picker).toHaveValue('');
+        await expect(picker.locator('option:checked')).toHaveText('Tolk ABI counter');
+        await picker.selectOption({ label: 'Message' });
         await expect(mainPage.schemaField).toHaveText(
             'message#_ len:(## 7) { len <= 127 } text:(bits (len * 8)) = Message;',
         );
+        await page.locator('#schema-tabs').getByText('Tolk ABI').click();
+        await expect(page.locator('#abi-error')).toContainText('Continue in the TL-B tab');
+        await page.locator('#schema-tabs').getByText('TL-B', { exact: true }).click();
         await expect(source).toBeHidden();
         await picker.selectOption({ label: 'Maybe' });
         await expect(mainPage.schemaField).toHaveText(/nothing\$0/);
@@ -256,6 +260,7 @@ test('reads a share envelope pasted into BoC using the documented schema', async
         'TL-B Share',
         'Inline SnakeString',
         'Referenced SnakeString',
+        'Tolk ABI counter',
     ]);
     await picker.selectOption({ label: 'TL-B Share' });
     await expect(page).toHaveURL(/#tlb-share$/);
@@ -294,6 +299,7 @@ test('centers the footer signature on mobile and desktop', async ({ page }) => {
 
 test('opens the DNS ADNL address as hex and encodes it back into the sample BoC', async ({ page }) => {
     await page.goto('./#dns-adnl-address');
+    await expect(page.locator('#boc')).toHaveValue(/.+/);
     const boc = await page.locator('#boc').inputValue();
     const editor = page.locator('#data');
     const record = JSON.parse(await editor.innerText());
@@ -348,6 +354,7 @@ test('links TL-B and JSON colors and inspects independent BoC structure', async 
 test('preserves in-progress JSON, cursor position, folding and mobile editor input', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto('./#dns-adnl-address');
+    await expect(page.locator('#boc')).toHaveValue(/.+/);
     await expect(page.locator('#data .json-bits')).toHaveText(/007B"/);
     await page.locator('#data-editor .cm-foldGutter .cm-gutterElement').filter({ hasText: '⌄' }).first().click();
     await expect(page.locator('#data-editor .cm-foldPlaceholder')).toBeVisible();
@@ -511,24 +518,37 @@ test('views and copies the four additional type export languages', async ({ page
     }
 });
 
-test('shows and copies C++ compiler instructions with an unfinished schema', async ({ page }) => {
+test('generates C++ files and reports tlbc errors', async ({ page }) => {
     await page.goto('./');
-    await page.locator('#schema').fill('unfinished');
+    await expect(page.locator('#data')).toContainText('Counter');
+    await page.locator('#schema').fill('item$0 x:uint8 = Item;');
     await page.locator('#type-panel summary').click();
-    await page.locator('#type-format').selectOption({ label: 'C++' });
-    const expected =
-        'Use `tlbc -o schema-auto -n schema::gen -z schema.tlb` from https://github.com/ton-blockchain/ton/releases\n' +
-        'for example https://github.com/ton-blockchain/ton/releases/download/v2026.11/ton-<OS>-<ARCH>.zip';
-    await expect(page.locator('#type-output')).toHaveText(expected);
-    await page.evaluate(() =>
-        Object.defineProperty(navigator, 'clipboard', {
-            value: {
-                writeText: (text: string) => {
-                    document.body.dataset.copied = text;
-                },
-            },
-        }),
-    );
-    await page.locator('#copy-types').click();
-    await expect(page.locator('body')).toHaveAttribute('data-copied', expected);
+    await page.locator('#type-format').selectOption('cpp');
+    const files = page.locator('#export-tabs');
+    await expect(files.locator('button')).toHaveCount(2);
+    for (const name of await files.locator('button').allTextContents()) {
+        await files.getByRole('button', { name, exact: true }).click();
+        await expect(page.locator('#type-output')).toContainText('Item');
+        await expect(page.locator('#copy-types')).toBeEnabled();
+    }
+    await page.locator('#schema').fill('unfinished');
+    await expect(page.locator('#type-error')).not.toBeEmpty();
+    await expect(page.locator('#copy-types')).toBeDisabled();
+});
+
+test('keeps the selected schema format across samples and synchronizes edits', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    const formats = page.locator('#schema-tabs');
+    await expect(page.locator('#schema')).toContainText('Counter');
+    await formats.getByText('Tolk ABI').click();
+    await expect(page.locator('#abi')).toContainText('abi_schema_version');
+    await page.locator('#docs-sample').selectOption({ label: 'Comments' });
+    await expect(page.locator('#abi')).toContainText('Flag');
+    await formats.getByText('TL-B', { exact: true }).click();
+    await page.locator('#schema').fill('_ value:uint8 = Edited;');
+    await formats.getByText('Tolk ABI').click();
+    const abi = JSON.parse(await page.locator('#abi').innerText());
+    await page.locator('#abi').fill(JSON.stringify(abi).replaceAll('Edited', 'FromAbi'));
+    await formats.getByText('TL-B', { exact: true }).click();
+    await expect(page.locator('#schema')).toContainText('FromAbi');
 });

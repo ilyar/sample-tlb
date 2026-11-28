@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { buildParser } from '@lezer/generator';
+import { runtimeBy } from '@ton-community/tlb-runtime';
 
 import samples from '../samples.json';
 
@@ -10,7 +11,7 @@ const parser = buildParser(readFileSync(join(__dirname, 'tlb.grammar'), 'utf8'))
 describe('TL-B editor grammar', () => {
     it.each(samples)('highlights $title without syntax recovery', ({ schema }) => {
         const errors: number[] = [];
-        parser.parse(schema).iterate({
+        parser.parse(typeof schema === 'string' ? schema : runtimeBy(JSON.stringify(schema)).toTLB()).iterate({
             enter(node) {
                 if (node.type.isError) errors.push(node.from);
             },

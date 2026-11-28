@@ -31,13 +31,16 @@
           <div class="fields-container">
             <div class="field-group schema-field">
               <div class="label-row">
-                <span id="schema-label">TL-B Schema</span>
+                <span id="schema-label">Schem</span>
                 <select id="docs-sample" aria-label="Sample schemas">
                   <option value="" disabled selected>Sample schemas</option>
                 </select>
               </div>
               <a id="sample-source" target="_blank" rel="noopener noreferrer" hidden></a>
               <span id="schema-error" class="field-error" aria-live="polite"></span>
+              <div class="format-tabs" id="schema-tabs" aria-label="Schema format"></div>
+              <div id="abi-error" class="field-error" aria-live="polite" hidden></div>
+              <div class="editor-host" id="abi-editor" hidden></div>
               <div class="editor-host" id="schema-editor"></div>
             </div>
 
@@ -82,9 +85,11 @@
                     <option value="swift">Swift</option>
                     <option value="cpp">C++</option>
                   </select>
+
                   <button id="copy-types" type="button" disabled>Copy</button>
                 </div>
                 <span id="type-error" class="field-error" role="status"></span>
+                <div class="format-tabs" id="export-tabs" aria-label="Export files"></div>
                 <pre id="type-output" tabindex="0" role="region" aria-label="Export output"><code></code></pre>
               </details>
             </div>

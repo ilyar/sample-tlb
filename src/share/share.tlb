@@ -1,3 +1,4 @@
+string#_ tail:Any = SnakeString;
 text$01 data:^SnakeString = Schema;
 json$01 data:^SnakeString = Data;
 cell$01 data:^Cell = Boc;

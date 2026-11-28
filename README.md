@@ -22,9 +22,11 @@ yarn
 yarn dev
 ```
 
+Open [the local playground](http://127.0.0.1:5173/) in your browser. If port 5173 is busy, use the URL Vite prints next to `Local:`. Keep the terminal open while using the playground. Press `Ctrl+C` to stop the server.
+
 Run `yarn lint`, `yarn test` and `yarn test:e2e` to check changes, then `yarn build` for a production build
 
-To add a preset, provide `title`, `schema` and `boc` in the [sample catalog](src/samples.json)
+To add a preset, provide `title`, `schema` and `boc` in the [sample catalog](src/samples.json). Use a TL-B string or a Tolk ABI 1.0 JSON object for `schema`. The playground opens each sample in the selected schema tab. [Catalog JSON Schema](src/samples.schema.json)
 
 ## Codeberg mirror
 

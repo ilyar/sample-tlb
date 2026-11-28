@@ -398,3 +398,7 @@ select:hover {
 #type-output .hljs-number,
 #type-output .hljs-literal { color: var(--number); }
 #type-output .hljs-comment { color: var(--muted); }
+
+.format-tabs { display: flex; gap: .25rem; margin-block: .25rem; }
+.format-tabs button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.editor-host[hidden] { display: none; }

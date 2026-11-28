@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ilyar/sample-tlb/blob/main/src/samples.schema.json",
+  "title": "Playground samples",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "title",
+      "schema",
+      "boc"
+    ],
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "boc": {
+        "type": "string",
+        "minLength": 1
+      },
+      "group": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kind": {
+        "type": "string",
+        "minLength": 1
+      },
+      "documentation": {
+        "type": "string",
+        "minLength": 1
+      },
+      "documentationTitle": {
+        "type": "string",
+        "minLength": 1
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "title": "TL-B",
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "title": "Tolk ABI",
+            "type": "object",
+            "required": [
+              "abi_schema_version",
+              "contract_name",
+              "unique_types",
+              "declarations"
+            ],
+            "properties": {
+              "abi_schema_version": {
+                "const": "1.0"
+              },
+              "unique_types": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "declarations": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "contract_name": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

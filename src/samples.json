@@ -1,5 +1,12 @@
 [
   {
+    "title": "Message",
+    "group": "Syntax and semantics",
+    "schema": "message#_ len:(## 7) { len <= 127 } text:(bits (len * 8)) = Message;",
+    "boc": "te6cckEBAQEAFwAAKSioyuboQNrK5ubCzspA0txAxsrY2Whv0fw=",
+    "kind": "Message"
+  },
+  {
     "group": "Syntax and semantics",
     "title": "TL-B Scheme",
     "schema": "_ {x:#} my_val:(## x) = A x;\n_ value:(A 8) = Example;",
@@ -236,7 +243,7 @@
     "id": "tlb-share",
     "group": "Usecase",
     "title": "TL-B Share",
-    "schema": "text$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
+    "schema": "string#_ tail:Any = SnakeString;\ntext$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
     "boc": "te6ccgEBAwEAPwACAwFmAQIAMF8gdmFsdWU6dWludDggPSBFeGFtcGxlOwA6eyJraW5kIjoiRXhhbXBsZSIsInZhbHVlIjo0Mn0=",
     "kind": "Share",
     "documentation": "https://github.com/ilyar/sample-tlb/blob/main/src/share/share.ts",
@@ -245,15 +252,100 @@
   {
     "title": "Inline SnakeString",
     "group": "Usecase",
-    "schema": "text_comment#00000000 text:SnakeString = Comment;",
+    "schema": "string#_ tail:Any = SnakeString;\ntext_comment#00000000 text:SnakeString = Comment;",
     "boc": "te6cckEBAgEAmwAB/gAAAABUT04gZGF0YSBhcmUgREFHIENlbGwgQmFncyBlYWNoIENlbGwgaG9sZHMgdXAgdG8gMTAyMyBiaXRzIGFuZCA0IHJlZnMgc2VyaWFsaXplZCBieSBUTEIgYW5kIHNoYTI1NiBoYXNoZWQgdG8gdHJhbnNwYXJlbnQgYW4BAC5kIHJlcHJlc2VudGF0aW9uIGhhc2hlc0dMobI=",
     "kind": "Comment"
   },
   {
     "title": "Referenced SnakeString",
     "group": "Usecase",
-    "schema": "text_comment#00000000 text:^SnakeString = Comment;",
+    "schema": "string#_ tail:Any = SnakeString;\ntext_comment#00000000 text:^SnakeString = Comment;",
     "boc": "te6cckEBAwEAngABCAAAAAABAf5UT04gZGF0YSBhcmUgREFHIENlbGwgQmFncyBlYWNoIENlbGwgaG9sZHMgdXAgdG8gMTAyMyBiaXRzIGFuZCA0IHJlZnMgc2VyaWFsaXplZCBieSBUTEIgYW5kIHNoYTI1NiBoYXNoZWQgdG8gdHJhbnNwYXJlbnQgYW5kIHJlAgAmcHJlc2VudGF0aW9uIGhhc2hlc8YaSbY=",
     "kind": "Comment"
+  },
+  {
+    "id": "tolk-abi-counter",
+    "group": "Usecase",
+    "title": "Tolk ABI counter",
+    "schema": {
+      "abi_schema_version": "1.0",
+      "contract_name": "",
+      "unique_types": [
+        {
+          "kind": "void"
+        },
+        {
+          "kind": "int"
+        },
+        {
+          "kind": "slice"
+        },
+        {
+          "kind": "cell"
+        },
+        {
+          "kind": "builder"
+        },
+        {
+          "kind": "bool"
+        },
+        {
+          "kind": "coins"
+        },
+        {
+          "kind": "address"
+        },
+        {
+          "kind": "intN",
+          "n": 32
+        },
+        {
+          "kind": "uintN",
+          "n": 32
+        },
+        {
+          "kind": "intN",
+          "n": 64
+        },
+        {
+          "kind": "uintN",
+          "n": 64
+        },
+        {
+          "kind": "StructRef",
+          "struct_name": "Counter"
+        },
+        {
+          "kind": "uintN",
+          "n": 8
+        }
+      ],
+      "declarations": [
+        {
+          "kind": "struct",
+          "name": "Counter",
+          "ty_idx": 12,
+          "fields": [
+            {
+              "name": "value",
+              "ty_idx": 13
+            }
+          ]
+        }
+      ],
+      "storage": {},
+      "incoming_messages": [],
+      "incoming_external": [],
+      "outgoing_messages": [],
+      "emitted_events": [],
+      "get_methods": [],
+      "thrown_errors": [],
+      "struct_instantiations": [],
+      "alias_instantiations": [],
+      "compiler_name": "tlb-runtime",
+      "compiler_version": "1.0.0-alpha.9"
+    },
+    "boc": "te6cckEBAQEAAwAAAio1wYMK",
+    "kind": "Counter"
   }
 ]

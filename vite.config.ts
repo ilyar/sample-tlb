@@ -33,7 +33,9 @@ export default {
             '@ton-community/tlb-runtime/dist/type-graph',
             'vscode-json-languageservice',
             'highlight.js/lib/core',
-            ...['go', 'json', 'kotlin', 'python', 'typescript'].map((lang) => 'highlight.js/lib/languages/' + lang),
+            ...['go', 'json', 'kotlin', 'python', 'swift', 'typescript'].map(
+                (lang) => 'highlight.js/lib/languages/' + lang,
+            ),
         ],
     },
     build: {

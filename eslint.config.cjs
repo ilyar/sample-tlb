@@ -2,6 +2,7 @@ const base = require('@ton/toolchain');
 
 module.exports = [
     ...base,
+    { ignores: ['public/tlbc/tlbc.js', 'scripts/local.mjs'] },
     {
         // Keep the checked-in example identical to runtime.toTypeScript().
         files: ['src/share/share.d.ts'],
@@ -18,6 +19,7 @@ module.exports = [
         languageOptions: {
             globals: {
                 window: 'readonly',
+                Worker: 'readonly',
                 URL: 'readonly',
                 URLSearchParams: 'readonly',
                 document: 'readonly',

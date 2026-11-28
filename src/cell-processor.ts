@@ -67,7 +67,7 @@ export class CellProcessor {
     defaultChoice = -1;
     private cell?: Cell;
     private data: string = '{}';
-    private runtime: TLBRuntime = unwrap(TLBRuntime.from(''));
+    private runtime: TLBRuntime = unwrap(TLBRuntime.compile(''));
 
     compiled: Result<TLBRuntime> = { success: true, value: this.runtime };
 
@@ -107,15 +107,7 @@ export class CellProcessor {
             return this.compiled;
         }
 
-        newSchema = newSchema.replace('block.tlb', blockSchema);
-
-        if (this.runtime.schema === newSchema) {
-            this.compiled = { success: true, value: this.runtime };
-            return {
-                success: true,
-                value: this.state,
-            };
-        }
+        if (!newSchema.trimStart().startsWith('{')) newSchema = newSchema.replace('block.tlb', blockSchema);
 
         const result = this.runtime.changeSchema(newSchema);
         this.compiled = result;
