@@ -19,13 +19,22 @@ describe('documentation samples', () => {
         'Constructors',
         'TL-B Share',
         'Referenced SnakeString',
+        'Either',
+        'Both',
+        'BinTree',
+        'VarUInteger n',
         'Tolk ABI counter',
     ])('%s preserves its complete cell through schema conversion', (title) => {
         const sample = samples.find((entry) => entry.title === title)!;
         const original = runtimeBy(sample.schema);
-        const converted = runtimeBy(typeof sample.schema === 'string' ? original.toTolkABI() : original.toTLB());
+        const converted = runtimeBy(
+            typeof sample.schema === 'string'
+                ? original.toTolkABI({ rootType: original.lastTypeName })
+                : original.toTLB(),
+        );
         const [cell] = readBocRoots(sample.boc);
         const data = converted.decodeCell(cell, { rootType: converted.lastTypeName, exact: true });
+        expect(data).toEqual(original.decodeCell(cell, { rootType: original.lastTypeName, exact: true }));
         expect(converted.encodeCell(data).equals(cell)).toBe(true);
     });
 

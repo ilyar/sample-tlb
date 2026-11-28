@@ -76,18 +76,32 @@ export class App {
         const error = document.getElementById('abi-error')!;
         error.textContent = '';
         this.schemaField.value = abi ? (compiled.success ? compiled.value.toTLB() : '') : source;
-        try {
-            this.abiField.value = abi ? source : compiled.success ? this.exportAbi(compiled.value) : '';
-        } catch {
-            this.abiField.value = '';
-            error.textContent =
-                'Automatic conversion to Tolk ABI is unavailable for this schema. Continue in the TL-B tab.';
-        }
+        this.abiSource = abi;
+        this.abiPreview = undefined;
+        this.abiField.value = abi ? source : '';
     }
-    private exportAbi(runtime: TLBRuntime) {
-        const abi = runtime.toTolkABI();
-        runtimeBy(abi);
-        return JSON.stringify(abi, null, 2);
+    private abiSource = false;
+    private abiPreview?: { runtime: TLBRuntime; rootType?: string };
+
+    private refreshAbi(root?: string) {
+        const compiled = this.processor.compiled;
+        if (this.abiSource || !compiled.success) return;
+        const runtime = compiled.value;
+        const rootType = root ?? runtime.lastTypeName;
+        if (this.abiPreview?.runtime === runtime && this.abiPreview.rootType === rootType) return;
+        this.abiPreview = { runtime, rootType };
+        const status = document.getElementById('abi-error')!;
+        try {
+            const abi = runtime.toTolkABI({ rootType });
+            runtimeBy(abi);
+            this.abiField.value = JSON.stringify(abi, null, 2);
+            status.textContent = '';
+        } catch (error) {
+            this.abiField.value = '';
+            const reason = error instanceof Error ? error.message : 'Unsupported layout.';
+            status.textContent =
+                reason + ' Automatic conversion to Tolk ABI is unavailable for this schema. Continue in the TL-B tab.';
+        }
     }
     private readonly dataField = new CodeEditor(
         'data',
@@ -390,6 +404,7 @@ export class App {
         const current = choices[this.processor.defaultChoice];
         if (choices.length) this.typeOptions = current ? { rootType: current.root, args: current.resolvedArgs } : {};
         void this.refreshTypes();
+        this.refreshAbi(current?.root);
         const group = this.rootSelect.parentElement!;
         group.hidden = choices.length < 2;
         this.argumentsBox.hidden = true;
@@ -412,6 +427,7 @@ export class App {
         this.hideFieldError('boc');
         this.typeOptions = choice ? { rootType: choice.root, args: choice.resolvedArgs } : {};
         void this.refreshTypes();
+        this.refreshAbi(choice?.root);
         if (!choice) return;
         if (choice.value) {
             this.handleResult(this.processor.selectChoice(index), 'boc');

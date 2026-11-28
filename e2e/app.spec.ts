@@ -28,9 +28,12 @@ test.describe('UI Functionality E2E Tests', () => {
             'message#_ len:(## 7) { len <= 127 } text:(bits (len * 8)) = Message;',
         );
         await page.locator('#schema-tabs').getByText('Tolk ABI').click();
-        await expect(page.locator('#abi-error')).toContainText('Continue in the TL-B tab');
-        await page.locator('#schema-tabs').getByText('TL-B', { exact: true }).click();
+        await expect(page.locator('#abi-error')).toContainText('Message.text has a variable width of (len * 8) bits');
         await expect(source).toBeHidden();
+        await picker.selectOption({ label: 'Either' });
+        await expect(page.locator('#abi')).toContainText('Either_right');
+        await expect(page.locator('#abi-error')).toBeEmpty();
+        await page.locator('#schema-tabs').getByText('TL-B', { exact: true }).click();
         await picker.selectOption({ label: 'Maybe' });
         await expect(mainPage.schemaField).toHaveText(/nothing\$0/);
         await expect(mainPage.bocField).not.toHaveValue('');
@@ -405,6 +408,16 @@ test('Data links preserve the editor text and regenerate its BoC', async ({ page
         await page.reload();
         await expect(editor).toHaveText(data);
         await expect(page.locator('#boc')).toHaveValue(boc);
+    }
+});
+
+test('changes the ABI declarations when a different matching root is selected', async ({ page }) => {
+    await openBoc(page, '_ x:uint1 = First; _ y:uint1 = Second;', 'te6cckEBAQEAAwAAAcCO6ba2');
+    await page.locator('#schema-tabs').getByText('Tolk ABI').click();
+    for (const root of ['Second', 'First']) {
+        await page.locator('#root-type').selectOption({ label: root });
+        const abi = JSON.parse(await page.locator('#abi').innerText());
+        expect(abi.declarations.map((d: { name: string }) => d.name)).toEqual([root]);
     }
 });
 

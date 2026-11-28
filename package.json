@@ -40,7 +40,7 @@
     "@lezer/lr": "^1.4.12",
     "@playwright/test": "^1.54.2",
     "@resvg/resvg-js": "^2.6.2",
-    "@ton-community/tlb-runtime": "https://github.com/ilyar/tlb-runtime/releases/download/runtime-series-90942f6/ton-community-tlb-runtime-1.0.0-alpha.9.tgz",
+    "@ton-community/tlb-runtime": "https://github.com/ilyar/tlb-runtime/releases/download/runtime-series-c1ef244/ton-community-tlb-runtime-1.0.0-alpha.9.tgz",
     "@ton/core": "^0.63.0",
     "@ton/toolchain": "the-ton-tech/toolchain#v1",
     "@types/jest": "^30.0.0",
