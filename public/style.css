@@ -373,7 +373,7 @@ select:hover {
     justify-content: center !important;
     min-height: 82px;
 }
-@media (max-width: 840px) {
+@media (max-width: 1100px) {
     #app {
         padding-inline: 10px;
     }
@@ -451,6 +451,14 @@ details[open] > .panel-summary .when-closed {
 }
 #docs-sample {
     flex: 0 1 auto;
+}
+@media (max-width: 480px) {
+    .schema-field > .label-row {
+        flex-wrap: wrap;
+    }
+    #docs-sample {
+        flex: 1 0 100%;
+    }
 }
 [role='tab'] {
     min-height: 0;

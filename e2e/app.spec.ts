@@ -43,6 +43,19 @@ test('initializes the playground without browser errors and lays out all three p
     expect(errors).toEqual([]);
 });
 
+test('keeps the sample picker readable on narrow screens', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    const picker = page.getByRole('combobox', { name: 'Sample schemas' });
+    for (const width of [320, 390, 841, 1024]) {
+        await page.setViewportSize({ width, height: 800 });
+        const bounds = await picker.boundingBox();
+        expect(bounds!.width).toBeGreaterThan(150);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    await picker.selectOption({ label: 'TL-B Share' });
+    await expect(page).toHaveURL(/#tlb-share$/);
+});
+
 test.describe('UI Functionality E2E Tests', () => {
     let mainPage: MainPage;
 
