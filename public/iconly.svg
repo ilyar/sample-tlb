@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="link" fill="none" viewBox="0 0 25 25">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.131 7.555H8.71a5.22 5.22 0 0 0-5.21 5.21c0 2.86 2.34 5.209 5.21 5.209h1.421m4.738-10.419h1.421a5.22 5.22 0 0 1 5.21 5.21c0 2.86-2.34 5.209-5.21 5.209h-1.421"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.22 12.766h6.56" opacity=".4"/>
+  </symbol>
+  <symbol id="copy" fill="none" viewBox="0 0 25 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.165 5.473C14.936 3.997 13.873 3 12.271 3H7.074c-1.81 0-2.946 1.285-2.946 3.1v6.695c0 1.654.945 2.873 2.495 3.065" opacity=".4"/>
+    <path fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.343 8.113h-5.195c-1.81 0-2.946 1.282-2.946 3.096v6.695c0 1.815 1.13 3.096 2.946 3.096h5.195c1.817 0 2.946-1.281 2.946-3.096V11.21c0-1.814-1.13-3.096-2.946-3.096" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="tick" fill="none" viewBox="0 0 24 24">
+    <title>Iconly/Two-tone/Tick Square</title>
+    <g fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M16.334 2.75H7.665c-3.02 0-4.915 2.14-4.915 5.166v8.168c0 3.027 1.885 5.166 4.915 5.166h8.668c3.031 0 4.917-2.139 4.917-5.166V7.916c0-3.027-1.886-5.166-4.916-5.166"/>
+      <path d="m8.44 12 2.374 2.373 4.746-4.746" opacity=".4"/>
+    </g>
+  </symbol>
+  <symbol id="ui-schema" fill="currentColor" viewBox="0 0 24 24">
+    <g fill="none" fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M3 6.5C3 3.875 3.028 3 6.5 3s3.5.875 3.5 3.5.011 3.5-3.5 3.5S3 9.125 3 6.5"/>
+      <path d="M14 6.5c0-2.625.028-3.5 3.5-3.5s3.5.875 3.5 3.5.011 3.5-3.5 3.5S14 9.125 14 6.5" opacity=".4"/>
+      <path d="M3 17.5c0-2.625.028-3.5 3.5-3.5s3.5.875 3.5 3.5.011 3.5-3.5 3.5S3 20.125 3 17.5m11 0c0-2.625.028-3.5 3.5-3.5s3.5.875 3.5 3.5.011 3.5-3.5 3.5-3.5-.875-3.5-3.5"/>
+    </g>
+  </symbol>
+  <symbol id="ui-data" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.422 12s0 3 7.579 3 7.578-3 7.578-3" opacity=".4"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.422 6.196V18s0 3 7.579 3 7.578-3 7.578-3V6.196"/>
+    <ellipse cx="12.001" cy="6.019" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" rx="7.579" ry="3.019"/>
+  </symbol>
+  <symbol id="ui-json" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.981 3.012A9.075 9.075 0 0 0 3 12.016 9.07 9.07 0 0 0 11.981 21" opacity=".4"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.975 7.66a4.57 4.57 0 0 1 2.645 4.382 4.585 4.585 0 0 1-2.636 4.355" opacity=".4"/>
+    <path fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.98 7.658c-2.632-.907-5.855 1.261-5.855 5.605 0 7.093 5.256 7.737 5.893 7.737A9.075 9.075 0 0 0 21 11.996a9.07 9.07 0 0 0-8.982-8.985c1.097-.152 5.91 1.187 5.91 7.767 0 4.29-3.594 6.626-5.932 5.628a4.57 4.57 0 0 1-2.645-4.381 4.61 4.61 0 0 1 2.629-4.367" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="ui-typescript" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7.782 3h8.435C19.165 3 21 5.081 21 8.026v7.948C21 18.919 19.165 21 16.216 21H7.782C4.834 21 3 18.919 3 15.974V8.026C3 5.081 4.843 3 7.782 3" opacity=".4"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.212 11.495c-.63-.701-1.898-.643-2.485.082a1.41 1.41 0 0 0-.103 1.658c.39.63 1.02.76 1.695.901.915.192 1.586 1.081 1.227 2.026-.516 1.358-2.433 1.238-3.224.23m-4.377.772V11M12 11H7.89"/>
+  </symbol>
+  <symbol id="ui-kotlin" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m12.89 12 5.834 5.833A1.27 1.27 0 0 1 17.826 20H6.891a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10.96a1.259 1.259 0 0 1 .89 2.149zm0 0-7.367 7.368"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m4.89 12 8-8" opacity=".4"/>
+  </symbol>
+  <symbol id="ui-python" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7.959 7.96V5.542A2.543 2.543 0 0 1 10.501 3h2.997a2.543 2.543 0 0 1 2.543 2.543v4.114A2.35 2.35 0 0 1 13.698 12h-3.396a2.35 2.35 0 0 0-2.343 2.343v4.115A2.543 2.543 0 0 0 10.501 21h2.997a2.543 2.543 0 0 0 2.543-2.542V16.04"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.2 18.5h-.01m-2.39-13h.01M12 7.96H5.542A2.543 2.543 0 0 0 3 10.504V13.5a2.543 2.543 0 0 0 2.542 2.543H7.96m8.08-8.083h2.418A2.543 2.543 0 0 1 21 10.504V13.5a2.543 2.543 0 0 1-2.542 2.543H12" opacity=".4"/>
+  </symbol>
+  <symbol id="ui-code" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.786 3a2.05 2.05 0 0 1 1.478.63l3.792 3.95c.366.381.571.89.571 1.42v8.165A3.81 3.81 0 0 1 15.97 21l-7.926-.001a3.753 3.753 0 0 1-3.67-3.834V6.657A3.747 3.747 0 0 1 8.134 3z"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.269 3.06v2.893a2.56 2.56 0 0 0 2.554 2.561h2.738"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m12.962 12.239 2.138 2.137-2.17 2.17m-2.301-6.319L8.49 12.365l2.17 2.17" opacity=".4"/>
+  </symbol>
+  <symbol id="ui-export-closed" fill="none" viewBox="0 0 25 24">
+    <path fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.466 7.233a2.2 2.2 0 0 1-.661-.106c-.603-.197-1.042-.722-1.246-1.322l-.466-1.365c-.205-.6-.643-1.126-1.246-1.322a2.2 2.2 0 0 0-.66-.104H8.312c-3.355 0-4.587 1.977-4.587 5.328v7.313c0 3.355 1.98 5.333 5.344 5.333h7.297c3.355 0 5.332-1.978 5.332-5.333l.027-3.288c0-3.422-1.242-5.134-4.606-5.134z" clip-rule="evenodd"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21.725 15.658V8.345c0-3.355-1.981-5.333-5.344-5.333H9.084" opacity=".4"/>
+  </symbol>
+  <symbol id="ui-export-open" fill="none" viewBox="0 0 25 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.54 18.475a2.41 2.41 0 0 1-2.407 2.409l13.122.003a2.41 2.41 0 0 0 2.407-2.408l.063-4.793c0-2.148-1.33-3.16-2.912-3.16h-7.359c-1.583 0-2.912 1.012-2.912 3.16z"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.356 10.752V9.704c-.051-2.537-1.615-3.772-4.48-3.772h-1.532a2.12 2.12 0 0 1-1.692-.847l-.847-1.125a2.12 2.12 0 0 0-1.69-.847H8.26c-3.318 0-4.536 1.956-4.536 5.268v10.094a2.41 2.41 0 0 0 2.408 2.409" opacity=".4"/>
+  </symbol>
+  <symbol id="ui-inspect-closed" fill="currentColor" viewBox="0 0 24 24">
+    <g fill="none" fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M9.76 14.367a3.12 3.12 0 0 1-.924-2.23A3.16 3.16 0 0 1 12 8.973c.867 0 1.665.35 2.23.925m.875 2.801a3.16 3.16 0 0 1-2.537 2.542" opacity=".4"/>
+      <path d="M6.655 17.472c-1.587-1.246-2.931-3.066-3.905-5.335.984-2.279 2.337-4.109 3.934-5.365C8.27 5.516 10.102 4.834 12 4.834c1.909 0 3.739.692 5.336 1.957m2.112 2.199a15.4 15.4 0 0 1 1.802 3.147c-1.967 4.557-5.443 7.302-9.25 7.302-.863 0-1.714-.14-2.532-.413M19.887 4.25 4.113 20.024"/>
+    </g>
+  </symbol>
+  <symbol id="ui-inspect-open" fill="currentColor" viewBox="0 0 24 24">
+    <g fill="none" fill-rule="evenodd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M15.162 12.053a3.162 3.162 0 1 1-6.324-.001 3.162 3.162 0 0 1 6.324.001" opacity=".4"/>
+      <path d="M11.998 19.355c3.808 0 7.291-2.738 9.252-7.302-1.961-4.564-5.444-7.302-9.252-7.302h.004c-3.808 0-7.291 2.738-9.252 7.302 1.961 4.564 5.444 7.302 9.252 7.302z"/>
+    </g>
+  </symbol>
+</svg>

@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const headless = true;
 const port = 4173;
-const baseURL = `http://127.0.0.1:${port}`;
+const liveURL = process.env.PLAYWRIGHT_BASE_URL;
+const baseURL = liveURL || `http://127.0.0.1:${port}`;
 
 export default defineConfig({
     testDir: './e2e',
@@ -42,12 +43,14 @@ export default defineConfig({
         },
     ],
 
-    webServer: {
-        command: `node_modules/.bin/vite --host 127.0.0.1 --port ${port} --strictPort`,
-        url: baseURL,
-        reuseExistingServer: !process.env.CI,
-        timeout: 120 * 1000,
-    },
+    webServer: liveURL
+        ? undefined
+        : {
+              command: `node_modules/.bin/vite --host 127.0.0.1 --port ${port} --strictPort`,
+              url: baseURL,
+              reuseExistingServer: !process.env.CI,
+              timeout: 120 * 1000,
+          },
 
     timeout: headless ? 60000 : 30000,
     expect: {

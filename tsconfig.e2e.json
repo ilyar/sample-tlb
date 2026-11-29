@@ -1,20 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "ESNext",
-    "moduleResolution": "node",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "composite": true,
-    "noEmit": false,
-    "outDir": "./dist-e2e"
+    "types": ["node"]
   },
-  "include": [
-    "features/**/*.ts",
-    "src/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["e2e/**/*.ts", "playwright.config.ts"]
 }

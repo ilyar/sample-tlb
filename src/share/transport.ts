@@ -5,8 +5,10 @@ function base64url(bytes: Buffer): string {
     return bytes.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-async function pipeBytes(bytes: Buffer, ...transforms: TransformStream<Uint8Array, Uint8Array>[]) {
-    let stream: ReadableStream<Uint8Array> = new Blob([bytes]).stream();
+type ByteChunk = Uint8Array<ArrayBuffer>;
+
+async function pipeBytes(bytes: Buffer, ...transforms: TransformStream<ByteChunk, ByteChunk>[]) {
+    let stream = new Blob([Uint8Array.from(bytes)]).stream();
     for (const transform of transforms) stream = stream.pipeThrough(transform);
     return Buffer.from(await new Response(stream).arrayBuffer());
 }
@@ -27,7 +29,7 @@ export async function encodeContainer(bytes: Buffer): Promise<string> {
 
 async function inflate(bytes: Buffer) {
     let size = 0;
-    const limit = new TransformStream<Uint8Array, Uint8Array>({
+    const limit = new TransformStream<ByteChunk, ByteChunk>({
         transform(chunk, controller) {
             size += chunk.length;
             if (size > MAX_BOC_BYTES) throw new Error('Share exceeds 1 MiB');

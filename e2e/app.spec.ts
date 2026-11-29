@@ -6,10 +6,42 @@ import { MainPage, testData } from './app';
 
 async function openBoc(page: Page, schema: string, boc: string) {
     await page.goto('./');
+    await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#data')).toContainText('Counter');
     await page.locator('#schema').fill(schema);
     await page.locator('#boc').fill(boc);
 }
+
+test('initializes the playground without browser errors and lays out all three panels', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.goto('./#tolk-abi-counter');
+    await expect(page.locator('#data')).toContainText('Counter');
+    await expect(page.locator('#schema-tabs [role=tab]')).toHaveCount(2);
+    await expect(page.locator('.cm-editor')).toHaveCount(3);
+    const panels = page.locator('.fields-container > .field-group');
+    const positions = () =>
+        panels.evaluateAll((items) =>
+            items.map((item) => {
+                const { left, top, right, bottom } = item.getBoundingClientRect();
+                return { left, top, right, bottom };
+            }),
+        );
+    const [schema, boc, data] = await positions();
+    expect([boc.top, data.top]).toEqual([schema.top, schema.top]);
+    expect(schema.right).toBeLessThanOrEqual(boc.left);
+    expect(boc.right).toBeLessThanOrEqual(data.left);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect
+        .poll(async () => {
+            const [schema, boc, data] = await positions();
+            return schema.bottom <= boc.top && boc.bottom <= data.top;
+        })
+        .toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(errors).toEqual([]);
+});
 
 test.describe('UI Functionality E2E Tests', () => {
     let mainPage: MainPage;
@@ -31,7 +63,14 @@ test.describe('UI Functionality E2E Tests', () => {
         await expect(page.locator('#abi-error')).toContainText('Message.text has a variable width of (len * 8) bits');
         await expect(source).toBeHidden();
         await picker.selectOption({ label: 'Either' });
-        await expect(page.locator('#abi')).toContainText('Either_right');
+        // CodeMirror renders only the visible part of a long ABI.
+        const abiScroller = page.locator('#abi-editor .cm-scroller');
+        await expect(async () => {
+            if (!(await page.locator('#abi').innerText()).includes('Either_right')) {
+                await abiScroller.evaluate((element) => element.scrollBy(0, element.clientHeight));
+            }
+            await expect(page.locator('#abi')).toContainText('Either_right', { timeout: 250 });
+        }).toPass({ timeout: 10000 });
         await expect(page.locator('#abi-error')).toBeEmpty();
         await page.locator('#schema-tabs').getByText('TL-B', { exact: true }).click();
         await picker.selectOption({ label: 'Maybe' });
@@ -302,6 +341,7 @@ test('centers the footer signature on mobile and desktop', async ({ page }) => {
 
 test('opens the DNS ADNL address as hex and encodes it back into the sample BoC', async ({ page }) => {
     await page.goto('./#dns-adnl-address');
+    await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#boc')).toHaveValue(/.+/);
     const boc = await page.locator('#boc').inputValue();
     const editor = page.locator('#data');
@@ -331,22 +371,92 @@ test('shows the entire integer range error and clears it after correction', asyn
     await expect(page.locator('#boc')).not.toHaveValue('');
 });
 
+test('attributes conversion errors to the input and clears them after correction', async ({ page }) => {
+    await page.goto('./#tlb-share');
+    await page.getByRole('tab', { name: 'JSON', exact: true }).click();
+    const schema = page.locator('#schema');
+    const data = page.locator('#data');
+    const boc = page.locator('#boc');
+    await expect(data).toContainText('Payload_data');
+    await schema.fill('foo = Foo;');
+    await expect(page.locator('#boc-error')).not.toBeEmpty();
+    await expect(page.locator('#schema-error')).toBeEmpty();
+    await data.fill('{"kind":"Foo"}');
+    await expect(page.locator('#boc-error')).toBeEmpty();
+
+    await schema.fill('a x:int8 = A; foo a:^A = Foo;');
+    await expect(page.locator('#data-error')).toContainText('Missing required field a');
+    await expect(schema).not.toHaveAttribute('aria-invalid', 'true');
+    await data.fill('{"kind":"Foo","a":{"kind":"A","x":1}}');
+    await expect(page.locator('#data-error')).toBeEmpty();
+    await expect(data).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(boc).not.toHaveValue('');
+
+    await schema.fill('broken schema');
+    await data.fill('{"kind":"Foo"}');
+    await expect(page.locator('#schema-error')).not.toBeEmpty();
+    await schema.fill('foo = Foo;');
+    await expect(page.locator('#schema-error')).toBeEmpty();
+    await expect(boc).not.toHaveValue('');
+});
+
+test('keeps export and schema tabs in sync with the editor theme', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    await page.locator('#type-panel > summary').click();
+    const output = page.locator('#type-output');
+    await expect(output.locator('.hljs-attr').first()).toBeVisible();
+    const backgrounds = [];
+    for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        const background = await page.locator('#boc').evaluate((el) => getComputedStyle(el).backgroundColor);
+        backgrounds.push(background);
+        await expect(output).toHaveCSS('background-color', background);
+        await expect(page.locator('#export-tabs [aria-selected=true]')).toHaveCSS('background-color', background);
+        await expect(page.locator('#schema-tabs [aria-selected=true]')).toHaveCSS('background-color', background);
+        await expect(output).toHaveCSS(
+            'color',
+            await page.locator('body').evaluate((el) => getComputedStyle(el).color),
+        );
+    }
+    expect(backgrounds[0]).not.toBe(backgrounds[1]);
+});
+
+test('switches the disclosure icon when inspecting cells or exporting types', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    for (const selector of ['#cell-inspector', '#type-panel']) {
+        const summary = page.locator(selector + ' > summary');
+        const closed = summary.locator('.when-closed');
+        const open = summary.locator('.when-open');
+        await expect(summary).toHaveCSS('list-style-type', 'none');
+        await expect(closed).toBeVisible();
+        await expect(open).toBeHidden();
+        const icon = summary.locator('svg');
+        const collapsedIcon = await icon.screenshot();
+        await summary.press('Enter');
+        await expect(open).toBeVisible();
+        await expect(closed).toBeHidden();
+        expect(await icon.screenshot()).not.toEqual(collapsedIcon);
+        await summary.click();
+        await expect(closed).toBeVisible();
+        await expect(open).toBeHidden();
+    }
+});
+
 test('links TL-B and JSON colors and inspects independent BoC structure', async ({ page }) => {
     await page.goto('./#dns');
+    await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#schema .tok-tag').first()).toBeVisible();
     await expect(page.locator('#data .json-kind').first()).toHaveText('"DNSRecordSet"');
     await expect(page.locator('#cell-stats')).toHaveText('3 cells · root: 1 bit · 1 ref');
     await page.getByText('Inspect cells', { exact: true }).click();
     await expect(page.locator('#cell-list li')).toHaveCount(3);
-    await expect(page.locator('#cell-list li').first()).toContainText('Refs → #1');
+    await expect(page.locator('#cell-list li').first()).toContainText('Refs #1');
     const hash = page.locator('#cell-list .cell-hash');
-    await expect(hash).toHaveCount(1);
-    await expect(hash.locator('code')).toBeHidden();
-    await expect(hash.locator('summary')).toHaveText('Hash · 9f6c7a4f…6a900e58');
-    await hash.locator('summary').focus();
-    await page.keyboard.press('Enter');
-    await expect(hash.locator('code')).toBeVisible();
-    await expect(hash.locator('code')).toHaveText('9f6c7a4f11d61a0518b28320dfadeaca270c5381aa3388232bc014286a900e58');
+    await expect(hash).toHaveCount(3);
+    for (const value of await hash.locator('code').all()) {
+        await expect(value).toBeVisible();
+        await expect(value).toHaveText(/^[0-9a-f]{64}$/);
+    }
     await page.locator('#schema').fill('broken schema');
     await expect(page.locator('#schema-error')).not.toBeEmpty();
     await expect(page.locator('#cell-list li')).toHaveCount(3);
@@ -354,9 +464,40 @@ test('links TL-B and JSON colors and inspects independent BoC structure', async 
     await expect(page.locator('#cell-inspector')).toBeHidden();
 });
 
+test('shows the full root hash on one line and copies all 64 digits', async ({ page }) => {
+    await page.goto('./#dns');
+    await page.locator('#cell-inspector > summary').click();
+    const copy = page.getByRole('button', { name: 'Copy full hash of cell 0' });
+    const expected = '9f6c7a4f11d61a0518b28320dfadeaca270c5381aa3388232bc014286a900e58';
+    await expect(copy).toHaveText(expected);
+    for (const width of [1900, 390, 375]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await copy.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        await expect(copy.locator('code')).toHaveCSS('white-space', 'nowrap');
+    }
+    await page.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+            value: {
+                writeText: (text: string) => {
+                    document.body.dataset.copied = text;
+                },
+            },
+        }),
+    );
+    await copy.click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', expected);
+    await expect(page.getByRole('status').filter({ hasText: 'Hash copied' })).toHaveCount(1);
+    const child = page.getByRole('button', { name: 'Copy full hash of cell 1' });
+    const childHash = await child.locator('code').innerText();
+    expect(childHash).not.toBe(expected);
+    await child.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-copied', childHash);
+});
+
 test('preserves in-progress JSON, cursor position, folding and mobile editor input', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto('./#dns-adnl-address');
+    await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#boc')).toHaveValue(/.+/);
     await expect(page.locator('#data .json-bits')).toHaveText(/007B"/);
     await page.locator('#data-editor .cm-foldGutter .cm-gutterElement').filter({ hasText: '⌄' }).first().click();
@@ -400,6 +541,7 @@ test('Data links preserve the editor text and regenerate its BoC', async ({ page
     const editor = page.locator('#data');
     await page.locator('#schema').fill('_ x:uint8 = Example;');
     for (const data of ['{"kind":"Example","x":42}', '{"kind":']) {
+        await page.getByRole('tab', { name: 'JSON', exact: true }).click();
         await editor.fill(data);
         const boc = await page.locator('#boc').inputValue();
         expect(Boolean(boc)).toBe(data.endsWith('}'));
@@ -458,49 +600,55 @@ test('uses the same numeric root argument for decoding and both type exports', a
     await expect(page.locator('#type-output')).toHaveText(/export type Tree_1_1 =/);
 });
 
-test('completes nested JSON constructors and the fields of the selected branch', async ({ page }) => {
-    await page.goto('./#tlb-share');
-    const data = page.locator('#data');
-    await expect(data).toContainText('Payload_data');
-    await data.fill('{"payload":{"kind":"');
-    await data.press('End');
-    await data.press('Control+Space');
-    const menu = page.getByRole('listbox');
-    for (const kind of ['Payload_none', 'Payload_boc', 'Payload_data'])
-        await expect(menu.getByRole('option').filter({ hasText: kind })).toBeVisible();
-    await menu.getByRole('option').filter({ hasText: 'Payload_boc' }).click();
-    await expect(data).toHaveText('{"payload":{"kind":"Payload_boc"');
-    await data.fill('{"payload":{"kind":"Payload_boc","value":{"kind":"Boc_hex",');
-    await data.press('End');
-    await page.keyboard.type('"d');
-    const field = menu.getByRole('option').filter({ hasText: '"data"' });
-    await expect(field).toContainText('^SnakeString');
-    await expect(menu.getByRole('option')).toHaveCount(1);
-    await field.click();
-    await page.keyboard.type('hello');
-    await expect(data).toHaveText('{"payload":{"kind":"Payload_boc","value":{"kind":"Boc_hex","data": "hello"');
+test('edits Data through the default form and copies its JSON', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    const form = page.getByRole('tabpanel', { name: 'Form', exact: true });
+    const value = form.getByRole('spinbutton', { name: 'value' });
+    await expect(value).toHaveValue('42');
+    const boc = await page.locator('#boc').inputValue();
+    await value.fill('43');
+    await expect(page.locator('#boc')).not.toHaveValue(boc);
+    await page.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+            value: {
+                writeText: (text: string) => {
+                    document.body.dataset.copied = text;
+                },
+            },
+        }),
+    );
+    await page.locator('#copy-data').click();
+    expect(JSON.parse((await page.locator('body').getAttribute('data-copied'))!)).toEqual({
+        kind: 'Counter',
+        value: 43,
+    });
+    const json = page.getByRole('tab', { name: 'JSON', exact: true });
+    await json.click();
+    await page.locator('#data').fill('{"kind":"Counter","value":42}');
+    await json.press('ArrowLeft');
+    await expect(value).toHaveValue('42');
+    await expect(page.locator('#boc')).toHaveValue(boc);
 });
 
-test('uses the selected root for completions and drops invalidated schemas', async ({ page }) => {
+test('switches nested constructors and follows the selected root in the Data form', async ({ page }) => {
+    await page.goto('./#tlb-share');
+    const form = page.locator('#data-form');
+    await form.getByLabel('payload type').selectOption({ label: 'Payload_boc' });
+    await form.getByLabel('value type').selectOption({ label: 'Boc_hex' });
+    await form
+        .getByRole('group', { name: 'payload', exact: true })
+        .first()
+        .getByLabel('data', { exact: true })
+        .fill('unfinished');
+    await expect(page.locator('#data-error')).toBeEmpty();
+    await expect(page.locator('#boc')).not.toHaveValue('');
     await openBoc(page, '_ x:uint1 = First; _ y:uint1 = Second;', 'te6cckEBAQEAAwAAAcCO6ba2');
+    await page.getByRole('tab', { name: 'Form' }).click();
     await page.locator('#root-type').selectOption({ label: 'First' });
-    const data = page.locator('#data');
-    const menu = page.getByRole('listbox');
-    await data.fill('{');
-    await data.press('End');
-    await data.press('Control+Space');
-    await expect(menu.getByRole('option').filter({ hasText: '"x"' })).toBeVisible();
-    await expect(menu.getByRole('option').filter({ hasText: '"y"' })).toHaveCount(0);
+    await expect(form.getByLabel('x', { exact: true })).toBeVisible();
+    await expect(form.getByLabel('y', { exact: true })).toHaveCount(0);
     await page.locator('#schema').fill('broken schema');
-    await data.fill('{');
-    await data.press('Control+Space');
-    await expect(menu).toBeHidden();
-    await page.locator('#schema').fill('_ fresh:uint8 = Example;');
-    await data.fill('{');
-    await data.press('End');
-    await data.press('Control+Space');
-    await expect(menu.getByRole('option').filter({ hasText: '"fresh"' })).toBeVisible();
-    await expect(menu.getByRole('option').filter({ hasText: '"x"' })).toHaveCount(0);
+    await expect(form.getByLabel('x', { exact: true })).toHaveCount(0);
 });
 
 test('views and copies the four additional type export languages', async ({ page }) => {
@@ -540,8 +688,9 @@ test('generates C++ files and reports tlbc errors', async ({ page }) => {
     const files = page.locator('#export-tabs');
     await expect(files.locator('button')).toHaveCount(2);
     for (const name of await files.locator('button').allTextContents()) {
-        await files.getByRole('button', { name, exact: true }).click();
+        await files.getByRole('tab', { name, exact: true }).click();
         await expect(page.locator('#type-output')).toContainText('Item');
+        await expect(page.locator('#type-output .hljs-keyword').first()).toBeVisible();
         await expect(page.locator('#copy-types')).toBeEnabled();
     }
     await page.locator('#schema').fill('unfinished');
@@ -564,4 +713,34 @@ test('keeps the selected schema format across samples and synchronizes edits', a
     await page.locator('#abi').fill(JSON.stringify(abi).replaceAll('Edited', 'FromAbi'));
     await formats.getByText('TL-B', { exact: true }).click();
     await expect(page.locator('#schema')).toContainText('FromAbi');
+});
+
+test('aligns editors and keeps copy feedback inside each button', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.goto('./#comments');
+    await expect(page.locator('#data')).toContainText('Flag');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }));
+    const boxes = () =>
+        page.locator('#schema-editor, #boc, #data-form, #share, #share-data').evaluateAll((elements) =>
+            elements.map((el) => {
+                const { x, y, width } = el.getBoundingClientRect();
+                return { id: el.id, x, y, width };
+            }),
+        );
+    const before = await boxes();
+    expect(
+        new Set(before.filter((box) => ['schema-editor', 'boc', 'data-form'].includes(box.id)).map((box) => box.y))
+            .size,
+    ).toBe(1);
+    for (const id of ['share', 'share-data']) {
+        await page.locator('#' + id).click();
+        await expect(page.locator('#' + id)).toHaveAccessibleName('Copied');
+        expect(await boxes()).toEqual(before);
+    }
+    await expect(page.locator('#share-data')).toHaveAccessibleName('Share');
+    const schema = page.getByRole('tab', { name: 'TL-B', exact: true });
+    await schema.focus();
+    await schema.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: 'Tolk ABI' })).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: 'Tolk ABI' })).toBeVisible();
 });

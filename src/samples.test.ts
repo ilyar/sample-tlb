@@ -1,4 +1,6 @@
-import { runtimeBy } from '@ton-community/tlb-runtime';
+import { expect } from '@jest/globals';
+import { Address, beginCell, Cell } from '@ton/core';
+import { runtimeBy, TLBSchemaError } from '@ton-community/tlb-runtime';
 import Ajv2020 from 'ajv/dist/2020';
 
 import { readBocRoots } from './boc';
@@ -13,28 +15,46 @@ describe('documentation samples', () => {
         expect(validate([{ title: 'Incomplete', boc: '00', schema: {} }])).toBe(false);
     });
 
-    it.each([
-        'Comments',
-        'Field definitions',
-        'Constructors',
-        'TL-B Share',
-        'Referenced SnakeString',
-        'Either',
-        'Both',
-        'BinTree',
-        'VarUInteger n',
-        'Tolk ABI counter',
-    ])('%s preserves its complete cell through schema conversion', (title) => {
-        const sample = samples.find((entry) => entry.title === title)!;
+    // TON cells can be independently allocated while representing the same bits and references.
+    expect.addEqualityTesters([
+        (left, right) => (left instanceof Cell && right instanceof Cell ? left.equals(right) : undefined),
+        (left, right) => (left instanceof Address && right instanceof Address ? left.equals(right) : undefined),
+    ]);
+
+    const expectedFailure: Record<string, RegExp> = {
+        Message: /Message\.text has a variable width of \(len \* 8\)/,
+        Simple: /Maybe: multiple specializations/,
+        'Contained complex expressions': /TYPE_\d+: anonymous type/,
+        Parameterized: /B: expected concrete numeric argument for input/,
+        'Implicit fields and the negate operator (~)': /Calculated: implicit or anonymous field/,
+        'Negate operator (~) in type definition': /Define: expected concrete numeric argument for n/,
+        Unary: /Unary: expected concrete numeric argument/,
+        Hashmap: /Hashmap: expected concrete numeric argument/,
+        'Hashmap parsing example': /Hashmap: expected concrete numeric argument/,
+        HashmapAugE: /HashmapAug: expected concrete numeric argument/,
+        PfxHashmap: /PfxHashmap: expected concrete numeric argument/,
+        VarHashmap: /VarHashmap: expected concrete numeric argument/,
+        VmTuple: /VmTuple: expected concrete numeric argument/,
+        'DNS record set': /Hashmap: expected concrete numeric argument/,
+        'Inline SnakeString': /Comment\.text: inline SnakeString/,
+    };
+    for (const title of [
+        'DNS smart contract address',
+        'DNS next resolver',
+        'DNS ADNL address',
+        'DNS storage address',
+    ]) {
+        expectedFailure[title] = /DNSRecord_dns_adnl_address\.proto_list: presence depends on \(flags \. 0\)/;
+    }
+
+    it('round-trips Grams as an explicit root of Simple', () => {
+        const sample = samples.find(({ title }) => title === 'Simple')!;
         const original = runtimeBy(sample.schema);
-        const converted = runtimeBy(
-            typeof sample.schema === 'string'
-                ? original.toTolkABI({ rootType: original.lastTypeName })
-                : original.toTLB(),
-        );
-        const [cell] = readBocRoots(sample.boc);
-        const data = converted.decodeCell(cell, { rootType: converted.lastTypeName, exact: true });
-        expect(data).toEqual(original.decodeCell(cell, { rootType: original.lastTypeName, exact: true }));
+        const options = { rootType: 'Grams', exact: true };
+        const converted = runtimeBy(original.toTolkABI({ rootType: options.rootType }));
+        const cell = beginCell().storeCoins(12345n).endCell();
+        const data = converted.decodeCell(cell, options);
+        expect(data).toEqual(original.decodeCell(cell, options));
         expect(converted.encodeCell(data).equals(cell)).toBe(true);
     });
 
@@ -43,11 +63,34 @@ describe('documentation samples', () => {
             typeof sample.schema === 'string' ? sample.schema : JSON.stringify(sample.schema),
         );
         expect(processor.updateBoc(sample.boc).success).toBe(true);
+        let choice = processor.choices[processor.defaultChoice];
         if (sample.kind) {
             const index = processor.choices.findIndex((choice) => choice.value?.kind === sample.kind);
             expect(index).toBeGreaterThanOrEqual(0);
+            choice = processor.choices[index];
             expect(processor.selectChoice(index).success).toBe(true);
             expect(JSON.parse(processor.state.data).kind).toBe(sample.kind);
         }
+        const original = runtimeBy(sample.schema);
+        const options = { rootType: choice.root, args: choice.resolvedArgs, exact: true };
+        let convertedSchema;
+        if (typeof sample.schema === 'string') {
+            try {
+                convertedSchema = original.toTolkABI({ rootType: choice.root });
+            } catch (error) {
+                const reason = expectedFailure[sample.title];
+                if (!reason || !(error instanceof TLBSchemaError)) throw error;
+                expect(error.message).toMatch(reason);
+                return;
+            }
+        } else {
+            convertedSchema = original.toTLB();
+        }
+        const converted = runtimeBy(convertedSchema);
+        const [cell] = readBocRoots(sample.boc);
+        const data = converted.decodeCell(cell, options);
+        expect(data).toEqual(original.decodeCell(cell, options));
+        expect(converted.encodeCell(data).equals(cell)).toBe(true);
+        expect(expectedFailure[sample.title]).toBeUndefined();
     });
 });

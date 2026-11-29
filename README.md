@@ -4,7 +4,7 @@ Open the [playground](https://ilyar.github.io/sample-tlb/) and choose a sample s
 
 - Paste a BoC to decode it as JSON, or edit JSON in Data to encode it back into a BoC
 - The runtime tries the last declared type first, and Decode as lets you choose another matching root
-- Press `Ctrl+Space` in Data for fields and constructors from the selected root
+- Data opens a form for the selected root. Switch to JSON to edit the text directly, or use Copy to copy it
 - Export types shows JSON Schema, TypeScript, Tolk, Python, Go and Kotlin declarations
 
 ## Share links
@@ -25,6 +25,8 @@ yarn dev
 Open [the local playground](http://127.0.0.1:5173/) in your browser. If port 5173 is busy, use the URL Vite prints next to `Local:`. Keep the terminal open while using the playground. Press `Ctrl+C` to stop the server.
 
 Run `yarn lint`, `yarn test` and `yarn test:e2e` to check changes, then `yarn build` for a production build
+
+After upgrading Vite, restart `yarn dev`. To test the running playground, use `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173/ yarn test:e2e` with the address printed by Vite.
 
 To add a preset, provide `title`, `schema` and `boc` in the [sample catalog](src/samples.json). Use a TL-B string or a Tolk ABI 1.0 JSON object for `schema`. The playground opens each sample in the selected schema tab. [Catalog JSON Schema](src/samples.schema.json)
 

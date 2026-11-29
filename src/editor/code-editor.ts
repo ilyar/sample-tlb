@@ -1,4 +1,3 @@
-import { autocompletion, type CompletionSource } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
 import {
@@ -93,25 +92,18 @@ const external = Annotation.define<boolean>();
 export class CodeEditor {
     private readonly view: EditorView;
 
-    constructor(id: 'data' | 'schema' | 'abi', change: (value: string) => void, complete?: CompletionSource) {
+    constructor(id: 'data' | 'schema' | 'abi', change: (value: string) => void) {
         const host = document.querySelector<HTMLElement>(`#${id}-editor`)!;
         this.view = new EditorView({
             parent: host,
             extensions: [
                 id === 'schema' ? tlb : [json(), foldGutter(), jsonValues],
-                complete ? autocompletion({ override: [complete] }) : [],
                 syntaxHighlighting(colors),
                 history(),
                 bracketMatching(),
                 EditorView.lineWrapping,
                 keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap]),
-                placeholder(
-                    id === 'data'
-                        ? 'Data in JSON · Ctrl+Space for suggestions'
-                        : id === 'abi'
-                          ? 'Tolk ABI JSON'
-                          : 'TL-B schema',
-                ),
+                placeholder(id === 'data' ? 'Data in JSON' : id === 'abi' ? 'Tolk ABI JSON' : 'TL-B schema'),
                 EditorState.tabSize.of(2),
                 EditorView.contentAttributes.of({
                     id,
@@ -128,6 +120,11 @@ export class CodeEditor {
                 }
             },
         });
+    }
+
+    selectAll() {
+        this.view.focus();
+        this.view.dispatch({ selection: { anchor: 0, head: this.view.state.doc.length } });
     }
 
     get value() {

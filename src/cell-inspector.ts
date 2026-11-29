@@ -70,7 +70,7 @@ export class CellInspector {
             row.append(label, size, hex);
             if (cell.refs.length) {
                 const refs = document.createElement('small');
-                refs.textContent = 'Refs → ';
+                refs.textContent = 'Refs ';
                 for (const ref of cell.refs) {
                     const destination = this.indices.get(ref.hash().toString('hex'))!;
                     const link = document.createElement('button');
@@ -85,16 +85,38 @@ export class CellInspector {
                 }
                 row.append(refs);
             }
-            if (isRoot) {
-                const hash = document.createElement('details');
-                hash.className = 'cell-hash';
-                const summary = document.createElement('summary');
-                summary.textContent = `Hash · ${key.slice(0, 8)}…${key.slice(-8)}`;
-                const full = document.createElement('code');
-                full.textContent = key;
-                hash.append(summary, full);
-                row.append(hash);
-            }
+            const hash = document.createElement('div');
+            hash.className = 'cell-hash';
+            const full = document.createElement('code');
+            full.textContent = key;
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.title = 'Copy full cell hash';
+            copy.setAttribute('aria-label', 'Copy full hash of cell ' + index);
+            copy.append(full);
+            const feedback = document.createElement('span');
+            feedback.setAttribute('role', 'status');
+            let timer: number;
+            copy.addEventListener('click', async () => {
+                window.clearTimeout(timer);
+                try {
+                    await navigator.clipboard.writeText(key);
+                    copy.classList.add('copied');
+                    feedback.className = 'sr-only';
+                    feedback.textContent = 'Hash copied';
+                } catch {
+                    window.getSelection()?.selectAllChildren(full);
+                    copy.classList.remove('copied');
+                    feedback.className = '';
+                    feedback.textContent = 'Copy the selected hash';
+                }
+                timer = window.setTimeout(() => {
+                    feedback.textContent = '';
+                    copy.classList.remove('copied');
+                }, 2000);
+            });
+            hash.append(copy, feedback);
+            row.append(hash);
             rows.append(row);
         }
         this.list.append(rows);

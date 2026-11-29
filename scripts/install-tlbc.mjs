@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const version = process.argv[2]?.replace(/^v?/, 'v');
 if (process.argv.length !== 3 || !/^v\d+(?:\.\d+)+$/.test(version ?? '')) {
-    throw new Error('Usage: node scripts/install-tlbc.mjs <version> (example: v2026.10)');
+    throw new Error('Usage: node scripts/install-tlbc.mjs <version> (example: v2026.11)');
 }
 
 const target = fileURLToPath(new URL('../public/tlbc/', import.meta.url));
@@ -43,10 +43,11 @@ if (!(await installed())) {
         const archive = await download(
             `https://github.com/ton-blockchain/ton/releases/download/${version}/ton-wasm.zip`,
         );
-        if (
-            version === 'v2026.10' &&
-            digest(archive) !== '03b9fbceedadd40ad4d4f3a08f769c35ee0023b713c18ba65baaf9742b5cac8d'
-        ) {
+        const checksums = {
+            'v2026.10': '03b9fbceedadd40ad4d4f3a08f769c35ee0023b713c18ba65baaf9742b5cac8d',
+            'v2026.11': '6bf88d349a0be5b289f8a459fb38cf445abc060e4de6229771e12d9e2334a198',
+        };
+        if (checksums[version] && digest(archive) !== checksums[version]) {
             throw new Error('Unexpected checksum for ton-wasm.zip');
         }
         await writeFile(join(staging, 'ton-wasm.zip'), archive);

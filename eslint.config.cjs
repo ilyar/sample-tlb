@@ -28,6 +28,7 @@ module.exports = [
                 HTMLOListElement: 'readonly',
                 HTMLSpanElement: 'readonly',
                 HTMLInputElement: 'readonly',
+                HTMLTemplateElement: 'readonly',
                 HTMLSelectElement: 'readonly',
                 HTMLAnchorElement: 'readonly',
                 HTMLOptGroupElement: 'readonly',

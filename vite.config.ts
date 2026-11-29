@@ -31,7 +31,6 @@ export default {
             'buffer',
             '@ton-community/tlb-runtime/type-export.js',
             '@ton-community/tlb-runtime/dist/type-graph',
-            'vscode-json-languageservice',
             'highlight.js/lib/core',
             ...['go', 'json', 'kotlin', 'python', 'swift', 'typescript'].map(
                 (lang) => 'highlight.js/lib/languages/' + lang,
@@ -50,12 +49,11 @@ export default {
                 drop_debugger: true,
             },
         },
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks(id: string) {
-                    if (/node_modules\/(?:@codemirror|@lezer)\//.test(id)) return 'editor';
+                codeSplitting: {
+                    groups: [{ name: 'editor', test: /node_modules\/(?:@codemirror|@lezer)\// }],
                 },
-                compact: true,
             },
         },
         chunkSizeWarningLimit: 1000,
