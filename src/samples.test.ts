@@ -1,5 +1,5 @@
 import { expect } from '@jest/globals';
-import { Address, beginCell, Cell } from '@ton/core';
+import { Address, beginCell, Cell, Dictionary } from '@ton/core';
 import { runtimeBy, TLBSchemaError } from '@ton-community/tlb-runtime';
 import Ajv2020 from 'ajv/dist/2020';
 
@@ -18,6 +18,11 @@ describe('documentation samples', () => {
     // TON cells can be independently allocated while representing the same bits and references.
     expect.addEqualityTesters([
         (left, right) => (left instanceof Cell && right instanceof Cell ? left.equals(right) : undefined),
+        function (left, right) {
+            if (left instanceof Dictionary && right instanceof Dictionary)
+                return this.equals(new Map(left), new Map(right));
+            return undefined;
+        },
         (left, right) => (left instanceof Address && right instanceof Address ? left.equals(right) : undefined),
     ]);
 
@@ -29,16 +34,14 @@ describe('documentation samples', () => {
         'Implicit fields and the negate operator (~)': /Calculated: implicit or anonymous field/,
         'Negate operator (~) in type definition': /Define: expected concrete numeric argument for n/,
         Unary: /Unary: expected concrete numeric argument/,
-        Hashmap: /Hashmap: expected concrete numeric argument/,
-        'Hashmap parsing example': /Hashmap: expected concrete numeric argument/,
-        HashmapAugE: /HashmapAug: expected concrete numeric argument/,
-        PfxHashmap: /PfxHashmap: expected concrete numeric argument/,
-        VarHashmap: /VarHashmap: expected concrete numeric argument/,
+        HashmapAugE: /HmLabel: expected concrete numeric argument for n/,
+        PfxHashmap: /HmLabel: expected concrete numeric argument for n/,
+        VarHashmap: /HmLabel: expected concrete numeric argument for n/,
         VmTuple: /VmTuple: expected concrete numeric argument/,
-        'DNS record set': /Hashmap: expected concrete numeric argument/,
         'Inline SnakeString': /Comment\.text: inline SnakeString/,
     };
     for (const title of [
+        'DNS record set',
         'DNS smart contract address',
         'DNS next resolver',
         'DNS ADNL address',
@@ -89,8 +92,15 @@ describe('documentation samples', () => {
         const converted = runtimeBy(convertedSchema);
         const [cell] = readBocRoots(sample.boc);
         const data = converted.decodeCell(cell, options);
-        expect(data).toEqual(original.decodeCell(cell, options));
-        expect(converted.encodeCell(data).equals(cell)).toBe(true);
+        const originalData = original.decodeCell(cell, options);
+        expect(data).toEqual(originalData);
+        // The parsing example uses a longer label for the same dictionary as the Hashmap preset.
+        const canonicalCell =
+            sample.title === 'Hashmap parsing example'
+                ? readBocRoots(samples.find(({ title }) => title === 'Hashmap')!.boc)[0]
+                : cell;
+        expect(original.encodeCell(originalData).equals(canonicalCell)).toBe(true);
+        expect(converted.encodeCell(data).equals(canonicalCell)).toBe(true);
         expect(expectedFailure[sample.title]).toBeUndefined();
     });
 });

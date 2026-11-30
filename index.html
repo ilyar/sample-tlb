@@ -32,10 +32,13 @@
             <div class="field-group schema-field">
               <div class="label-row">
                 <span id="schema-label"><svg class="format-icon" aria-hidden="true" width="16" height="16"><use href="./iconly.svg#ui-schema"></use></svg>Schema</span>
-                <div id="schema-tabs" role="tablist" aria-label="Schema format"></div>
-                <select id="docs-sample" aria-label="Sample schemas">
-                  <option value="" disabled selected>Sample schemas</option>
-                </select>
+                <div class="schema-controls">
+                  <div id="schema-tabs" role="tablist" aria-label="Schema format"></div>
+                  <select id="docs-sample" aria-label="Sample schemas">
+                    <option value="" disabled selected>Sample schemas</option>
+                  </select>
+                </div>
+                <button type="button" class="icon-copy" id="copy-schema" aria-label="Copy schema" title="Copy schema"></button>
               </div>
               <div class="editor-host" id="abi-editor" role="tabpanel" hidden></div>
               <div class="editor-host" id="schema-editor" role="tabpanel"></div>
@@ -47,12 +50,16 @@
             <div class="field-group boc-field">
               <div class="label-row">
                 <label for="boc"><img class="format-icon" src="./icon/boc.svg" width="16" height="16" alt="">BoC</label>
-                <button type="button" id="share" title="Copy a link to this schema and BoC"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg>Share</span></button>
+                <div class="panel-actions">
+                  <button type="button" id="share" title="Copy a link to this schema and BoC"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg>Share</span></button>
+                  <button type="button" class="icon-copy" id="copy-boc" aria-label="Copy BoC" title="Copy BoC"></button>
+                </div>
               </div>
               <textarea aria-describedby="boc-error" name="boc" id="boc" placeholder="BoC in base64 or hex"></textarea>
               <span id="boc-error" class="field-error" aria-live="polite"></span>
               <details id="cell-inspector" hidden>
                 <summary class="panel-summary"><span><svg class="format-icon" aria-hidden="true" width="16" height="16"><use class="when-closed" href="./iconly.svg#ui-inspect-closed"></use><use class="when-open" href="./iconly.svg#ui-inspect-open"></use></svg>Inspect cells</span><small id="cell-stats"></small></summary>
+                <button type="button" class="icon-copy" id="copy-cells" aria-label="Copy cell inspection" title="Copy cell inspection"></button>
                 <ol id="cell-list"></ol>
               </details>
               <div id="root-control" hidden>
@@ -66,9 +73,9 @@
               <div class="label-row">
                 <span id="data-label"><svg class="format-icon" aria-hidden="true" width="16" height="16"><use href="./iconly.svg#ui-data"></use></svg>Data</span>
                 <div role="tablist" id="data-tabs" aria-label="Data format"></div>
-                <div class="data-actions">
-                  <button type="button" id="copy-data" title="Copy Data as JSON"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#copy"></use></svg>Copy</span></button>
+                <div class="panel-actions">
                   <button type="button" id="share-data" title="Copy a link to this schema and Data"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg>Share</span></button>
+                  <button type="button" class="icon-copy" id="copy-data" aria-label="Copy Data as JSON" title="Copy Data as JSON"></button>
                 </div>
               </div>
               <div id="data-form" class="editor-host" role="tabpanel" aria-describedby="data-error"></div>
@@ -76,7 +83,7 @@
               <span id="data-error" class="field-error" aria-live="polite"></span>
               <details id="type-panel">
                 <summary class="panel-summary"><svg class="format-icon" aria-hidden="true" width="16" height="16"><use class="when-closed" href="./iconly.svg#ui-export-closed"></use><use class="when-open" href="./iconly.svg#ui-export-open"></use></svg>Export types</summary>
-                <div class="label-row">
+                <div class="export-actions">
                   <select id="type-format" aria-label="Type export format">
                     <option value="json">JSON Schema</option>
                     <option value="typescript">TypeScript</option>
@@ -88,8 +95,7 @@
                     <option value="swift">Swift</option>
                     <option value="cpp">C++</option>
                   </select>
-
-                  <button id="copy-types" type="button" disabled><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#copy"></use></svg>Copy</span></button>
+                  <button type="button" class="icon-copy" id="copy-types" aria-label="Copy selected export" title="Copy selected export" disabled></button>
                 </div>
                 <span id="type-error" class="field-error" role="status"></span>
                 <div class="file-tab-scroll">
@@ -105,6 +111,7 @@
               <span id="share-status" role="status"></span>
               <input id="share-link" aria-label="Link to copy" readonly hidden>
       </div>
+      <template id="copy-icon"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#copy"></use></svg></span></template>
       <template id="copied-label"><span class="copied-label"><svg aria-hidden="true" width="14" height="14"><use href="./iconly.svg#tick"></use></svg>Copied</span></template>
       <footer class="ilyar-footer">
         <a style="--ilyar-size: 36px" class="ilyar-signature ilyar-colophon" href="https://github.com/ilyar/sample-tlb">

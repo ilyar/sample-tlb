@@ -437,12 +437,27 @@ export class App {
             window.setTimeout(() => this.resetCopied(button), 2000),
         );
     }
+    private bindCopy(id: string, text: () => string, select: () => void) {
+        const button = document.querySelector<HTMLButtonElement>('#copy-' + id)!;
+        button.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(text());
+                this.showCopied(button, 'Copied to clipboard');
+            } catch {
+                select();
+                document.getElementById(button.id + '-announcement')!.textContent = 'Copy the selected text.';
+            }
+        };
+    }
+
     private setupEventListeners() {
         const template = document.querySelector<HTMLTemplateElement>('#copied-label')!;
-        for (const button of document.querySelectorAll<HTMLButtonElement>(
-            '#share, #share-data, #copy-types, #copy-data',
-        )) {
+        for (const button of document.querySelectorAll<HTMLButtonElement>('#share, #share-data, .icon-copy')) {
             button.classList.add('copy-action');
+            if (button.classList.contains('icon-copy')) {
+                const icon = document.querySelector<HTMLTemplateElement>('#copy-icon')!;
+                button.append(icon.content.cloneNode(true));
+            }
             button.append(template.content.cloneNode(true));
             const announcement = document.createElement('span');
             announcement.id = button.id + '-announcement';
@@ -455,16 +470,32 @@ export class App {
             document.getElementById('data-editor')!.hidden = name !== 'JSON';
             this.refreshDataForm();
         });
-        const copyData = document.querySelector<HTMLButtonElement>('#copy-data')!;
-        copyData.onclick = async () => {
-            try {
-                await navigator.clipboard.writeText(this.dataField.value);
-                this.showCopied(copyData, 'Data copied to clipboard');
-            } catch {
+        const schemaEditor = () => (this.schemaTab === 'Tolk ABI' ? this.abiField : this.schemaField);
+        this.bindCopy(
+            'schema',
+            () => schemaEditor().value,
+            () => schemaEditor().selectAll(),
+        );
+        this.bindCopy(
+            'boc',
+            () => this.bocField.value,
+            () => this.bocField.select(),
+        );
+        this.bindCopy(
+            'data',
+            () => this.dataField.value,
+            () => {
                 document.getElementById('data-tabs-1')!.click();
                 this.dataField.selectAll();
-            }
-        };
+            },
+        );
+        this.bindCopy(
+            'cells',
+            () => this.inspector.text,
+            () => {
+                window.getSelection()?.selectAllChildren(document.getElementById('cell-list')!);
+            },
+        );
         tabs('schema-tabs', ['Tolk ABI', 'TL-B'], this.schemaTab, (name) => this.selectSchemaTab(name));
         this.typePanel.addEventListener('toggle', () => void this.refreshTypes());
         this.typeFormat.addEventListener('change', () => void this.refreshTypes());

@@ -39,18 +39,11 @@ export default {
     },
     build: {
         target: 'esnext',
-        minify: 'terser',
-        terserOptions: {
-            // TL-B schema parsing dispatches on AST constructor names.
-            keep_classnames: true,
-            keep_fnames: true,
-            compress: {
-                drop_console: ['log', 'debug', 'info'],
-                drop_debugger: true,
-            },
-        },
+        minify: 'oxc',
         rolldownOptions: {
             output: {
+                // The TL-B parser selects visit methods by AST constructor name.
+                keepNames: true,
                 codeSplitting: {
                     groups: [{ name: 'editor', test: /node_modules\/(?:@codemirror|@lezer)\// }],
                 },

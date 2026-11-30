@@ -21,7 +21,7 @@ export class MainPage extends BasePage {
     }
 
     async goto() {
-        await super.goto('/');
+        await super.goto('./');
         await this.page.getByRole('tab', { name: 'JSON', exact: true }).click();
         await this.waitForElement('#schema');
     }

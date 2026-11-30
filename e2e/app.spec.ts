@@ -17,7 +17,7 @@ test('initializes the playground without browser errors and lays out all three p
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1200, height: 800 });
     await page.goto('./#tolk-abi-counter');
-    await expect(page.locator('#data')).toContainText('Counter');
+    await expect(page.getByRole('spinbutton', { name: 'value', exact: true })).toHaveValue('42');
     await expect(page.locator('#schema-tabs [role=tab]')).toHaveCount(2);
     await expect(page.locator('.cm-editor')).toHaveCount(3);
     const panels = page.locator('.fields-container > .field-group');
@@ -46,10 +46,12 @@ test('initializes the playground without browser errors and lays out all three p
 test('keeps the sample picker readable on narrow screens', async ({ page }) => {
     await page.goto('./#tolk-abi-counter');
     const picker = page.getByRole('combobox', { name: 'Sample schemas' });
+    await expect(picker.locator('option:checked')).toHaveText('Tolk ABI counter');
     for (const width of [320, 390, 841, 1024]) {
         await page.setViewportSize({ width, height: 800 });
-        const bounds = await picker.boundingBox();
-        expect(bounds!.width).toBeGreaterThan(150);
+        await expect
+            .poll(() => picker.evaluate((element) => element.getBoundingClientRect().width))
+            .toBeGreaterThan(150);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
     await picker.selectOption({ label: 'TL-B Share' });
@@ -726,6 +728,40 @@ test('keeps the selected schema format across samples and synchronizes edits', a
     await page.locator('#abi').fill(JSON.stringify(abi).replaceAll('Edited', 'FromAbi'));
     await formats.getByText('TL-B', { exact: true }).click();
     await expect(page.locator('#schema')).toContainText('FromAbi');
+});
+
+test('copies the visible schema, BoC, JSON, active export and inspection independently', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    await expect(page.getByRole('spinbutton', { name: 'value' })).toHaveValue('42');
+    await page.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+            value: {
+                writeText: (text: string) => {
+                    document.body.dataset.copied = text;
+                },
+            },
+        }),
+    );
+    const copy = async (name: string, expected: string | RegExp) => {
+        const button = page.getByRole('button', { name, exact: true });
+        await button.click();
+        await expect(page.locator('body')).toHaveAttribute('data-copied', expected);
+        await expect(button).toHaveClass(/copied/);
+    };
+    await page.getByRole('tab', { name: 'TL-B', exact: true }).click();
+    await copy('Copy schema', await page.locator('#schema').innerText());
+    await page.getByRole('tab', { name: 'Tolk ABI', exact: true }).click();
+    await copy('Copy schema', /"abi_schema_version"/);
+    await copy('Copy BoC', await page.locator('#boc').inputValue());
+    await copy('Copy Data as JSON', /"value": 42/);
+    await page.locator('#type-panel summary').click();
+    await page.locator('#type-format').selectOption('typescript');
+    await expect(page.locator('#type-output')).toContainText('Counter');
+    await copy('Copy selected export', await page.locator('#type-output code').innerText());
+    await page.locator('#cell-inspector summary').click();
+    await copy('Copy cell inspection', /1 cell[^]*#0 · Root[^]*x\{2A\}[^]*[a-f0-9]{64}/i);
+    await expect(page.locator('#cell-list')).toBeVisible();
+    await expect(page).toHaveURL(/#tolk-abi-counter$/);
 });
 
 test('aligns editors and keeps copy feedback inside each button', async ({ page }) => {

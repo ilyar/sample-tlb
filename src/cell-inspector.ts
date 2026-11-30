@@ -52,6 +52,20 @@ export class CellInspector {
         this.renderCells();
     }
 
+    get text(): string {
+        const roots = new Set(this.roots);
+        const lines = this.cells.map((cell, index) => {
+            const refs = cell.refs.map((ref) => '#' + this.indices.get(ref.hash().toString('hex')));
+            return [
+                `#${index}${roots.has(cell) ? ' · Root' : ''} · ${count(cell.bits.length, 'bit')}`,
+                `x{${cell.bits.toString()}}`,
+                ...(refs.length ? ['Refs ' + refs.join(' ')] : []),
+                cell.hash().toString('hex'),
+            ].join('\n');
+        });
+        return [this.stats.textContent, ...lines].join('\n\n');
+    }
+
     private renderCells() {
         if (!this.panel.open || this.panel.hidden || this.list.childElementCount) return;
         const rootKeys = new Set(this.roots.map((root) => root.hash().toString('hex')));

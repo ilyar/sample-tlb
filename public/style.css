@@ -406,8 +406,33 @@ details[open] > .panel-summary .when-closed {
     display: none;
 }
 
-#type-panel .label-row {
-  margin: .5rem 0;
+#type-panel[open] > summary {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    padding-inline-end: 0;
+}
+.export-actions {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, max-content) 1fr;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.export-actions .icon-copy { justify-self: end; }
+#type-panel[open] > summary,
+.export-actions > :is(select, button) { height: 32px; }
+#type-format {
+    grid-column: 2;
+    min-width: 0;
+    max-width: calc(100cqi - 2 * 7.75rem);
+}
+#type-panel { container-type: inline-size; }
+@container (max-width: 360px) {
+    #type-panel > summary { max-width: 5.25rem; font-size: 13px; }
+    #type-format { max-width: calc(100cqi - 2 * 5.5rem); }
 }
 
 #type-output {
@@ -444,21 +469,28 @@ details[open] > .panel-summary .when-closed {
     gap: 2px;
 }
 .schema-field > .label-row {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 1fr) minmax(0, max-content) minmax(4.5rem, 1fr);
 }
-#schema-label {
-    white-space: nowrap;
+.schema-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
 }
-#docs-sample {
-    flex: 0 1 auto;
-}
+#schema-label { white-space: nowrap; }
+#copy-schema { justify-self: end; }
 @media (max-width: 480px) {
     .schema-field > .label-row {
+        grid-template-columns: 1fr auto;
+    }
+    .schema-controls {
+        grid-column: 1 / -1;
+        grid-row: 2;
         flex-wrap: wrap;
     }
-    #docs-sample {
-        flex: 1 0 100%;
-    }
+    #docs-sample { width: clamp(10rem, calc(100% - 10rem), 18rem); }
 }
 [role='tab'] {
     min-height: 0;
@@ -584,7 +616,7 @@ details[open] > .panel-summary .when-closed {
     margin: 0;
 }
 
-.data-actions {
+.panel-actions {
     display: flex;
     gap: 4px;
 }
@@ -632,8 +664,22 @@ details[open] > .panel-summary .when-closed {
     container-type: inline-size;
 }
 @container (max-width: 350px) {
-    .data-actions .copy-action > span {
+    .panel-actions .copy-action > span {
         gap: 0;
         font-size: 0;
     }
 }
+
+.icon-copy {
+    width: 32px;
+    flex: none;
+    padding: 0;
+}
+.icon-copy > .copied-label {
+    font-size: 0;
+    gap: 0;
+}
+#cell-inspector, #type-panel { position: relative; }
+details[open] > .panel-summary { padding-inline-end: 38px; min-height: 30px; }
+details > .icon-copy { position: absolute; inset-inline-end: 0; top: 0; }
+#cell-inspector > .icon-copy { top: 6px; }
