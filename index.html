@@ -29,7 +29,7 @@
       <div class="app-container">
         <div class="form-container">
           <div class="fields-container">
-            <div class="field-group schema-field">
+            <div class="field-group schema-field" id="schema-column">
               <div class="label-row">
                 <span id="schema-label"><svg class="format-icon" aria-hidden="true" width="16" height="16"><use href="./iconly.svg#ui-schema"></use></svg>Schema</span>
                 <div class="schema-controls">
@@ -47,7 +47,8 @@
               <a id="sample-source" target="_blank" rel="noopener noreferrer" hidden></a>
             </div>
 
-            <div class="field-group boc-field">
+            <div class="column-divider" role="separator" aria-label="Resize Schema column" aria-controls="schema-column" aria-orientation="vertical" tabindex="0"></div>
+            <div class="field-group boc-field" id="boc-column">
               <div class="label-row">
                 <label for="boc"><img class="format-icon" src="./icon/boc.svg" width="16" height="16" alt="">BoC</label>
                 <div class="panel-actions">
@@ -57,11 +58,13 @@
               </div>
               <textarea aria-describedby="boc-error" name="boc" id="boc" placeholder="BoC in base64 or hex"></textarea>
               <span id="boc-error" class="field-error" aria-live="polite"></span>
-              <details id="cell-inspector" hidden>
-                <summary class="panel-summary"><span><svg class="format-icon" aria-hidden="true" width="16" height="16"><use class="when-closed" href="./iconly.svg#ui-inspect-closed"></use><use class="when-open" href="./iconly.svg#ui-inspect-open"></use></svg>Inspect cells</span><small id="cell-stats"></small></summary>
-                <button type="button" class="icon-copy" id="copy-cells" aria-label="Copy cell inspection" title="Copy cell inspection"></button>
-                <ol id="cell-list"></ol>
-              </details>
+              <section id="cell-inspector" aria-labelledby="fift-title" hidden>
+                <div class="label-row">
+                  <span id="fift-title"><img class="format-icon" src="./icon/fif.svg" width="16" height="16" alt="">Fift</span>
+                  <button type="button" class="icon-copy" id="copy-cells" aria-label="Copy Fift" title="Copy Fift"></button>
+                </div>
+                <pre id="cell-fift" tabindex="0" aria-labelledby="fift-title"></pre>
+              </section>
               <div id="root-control" hidden>
                 <label for="root-type">Decode as</label>
                 <select id="root-type"></select>
@@ -69,6 +72,7 @@
               <div id="root-arguments" hidden></div>
             </div>
 
+            <div class="column-divider" role="separator" aria-label="Resize BoC column" aria-controls="boc-column" aria-orientation="vertical" tabindex="0"></div>
             <div class="field-group data-field">
               <div class="label-row">
                 <span id="data-label"><svg class="format-icon" aria-hidden="true" width="16" height="16"><use href="./iconly.svg#ui-data"></use></svg>Data</span>

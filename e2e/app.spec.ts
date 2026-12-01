@@ -436,25 +436,23 @@ test('keeps export and schema tabs in sync with the editor theme', async ({ page
     expect(backgrounds[0]).not.toBe(backgrounds[1]);
 });
 
-test('switches the disclosure icon when inspecting cells or exporting types', async ({ page }) => {
+test('switches the disclosure icon when exporting types', async ({ page }) => {
     await page.goto('./#tolk-abi-counter');
-    for (const selector of ['#cell-inspector', '#type-panel']) {
-        const summary = page.locator(selector + ' > summary');
-        const closed = summary.locator('.when-closed');
-        const open = summary.locator('.when-open');
-        await expect(summary).toHaveCSS('list-style-type', 'none');
-        await expect(closed).toBeVisible();
-        await expect(open).toBeHidden();
-        const icon = summary.locator('svg');
-        const collapsedIcon = await icon.screenshot();
-        await summary.press('Enter');
-        await expect(open).toBeVisible();
-        await expect(closed).toBeHidden();
-        expect(await icon.screenshot()).not.toEqual(collapsedIcon);
-        await summary.click();
-        await expect(closed).toBeVisible();
-        await expect(open).toBeHidden();
-    }
+    const summary = page.locator('#type-panel > summary');
+    const closed = summary.locator('.when-closed');
+    const open = summary.locator('.when-open');
+    await expect(summary).toHaveCSS('list-style-type', 'none');
+    await expect(closed).toBeVisible();
+    await expect(open).toBeHidden();
+    const icon = summary.locator('svg');
+    const collapsedIcon = await icon.screenshot();
+    await summary.press('Enter');
+    await expect(open).toBeVisible();
+    await expect(closed).toBeHidden();
+    expect(await icon.screenshot()).not.toEqual(collapsedIcon);
+    await summary.click();
+    await expect(closed).toBeVisible();
+    await expect(open).toBeHidden();
 });
 
 test('links TL-B and JSON colors and inspects independent BoC structure', async ({ page }) => {
@@ -462,51 +460,56 @@ test('links TL-B and JSON colors and inspects independent BoC structure', async 
     await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#schema .tok-tag').first()).toBeVisible();
     await expect(page.locator('#data .json-kind').first()).toHaveText('"DNSRecordSet"');
-    await expect(page.locator('#cell-stats')).toHaveText('3 cells · root: 1 bit · 1 ref');
-    await page.getByText('Inspect cells', { exact: true }).click();
-    await expect(page.locator('#cell-list li')).toHaveCount(3);
-    await expect(page.locator('#cell-list li').first()).toContainText('Refs #1');
-    const hash = page.locator('#cell-list .cell-hash');
-    await expect(hash).toHaveCount(3);
-    for (const value of await hash.locator('code').all()) {
-        await expect(value).toBeVisible();
-        await expect(value).toHaveText(/^[0-9a-f]{64}$/);
-    }
+    const report = page.locator('#cell-fift');
+    await expect(report).toContainText('3 cells · root: 1 bit · 1 ref');
+    await expect(report).toContainText('9f6c7a4f11d61a0518b28320dfadeaca270c5381aa3388232bc014286a900e58');
+    const original = await report.textContent();
     await page.locator('#schema').fill('broken schema');
     await expect(page.locator('#schema-error')).not.toBeEmpty();
-    await expect(page.locator('#cell-list li')).toHaveCount(3);
+    await expect(report).toHaveText(original!);
     await page.locator('#boc').fill('bad BoC');
     await expect(page.locator('#cell-inspector')).toBeHidden();
 });
 
-test('shows the full root hash on one line and copies all 64 digits', async ({ page }) => {
-    await page.goto('./#dns');
-    await page.locator('#cell-inspector > summary').click();
-    const copy = page.getByRole('button', { name: 'Copy full hash of cell 0' });
-    const expected = '9f6c7a4f11d61a0518b28320dfadeaca270c5381aa3388232bc014286a900e58';
-    await expect(copy).toHaveText(expected);
-    for (const width of [1900, 390, 375]) {
-        await page.setViewportSize({ width, height: 800 });
-        expect(await copy.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-        await expect(copy.locator('code')).toHaveCSS('white-space', 'nowrap');
+test('keeps panel icons centered and separates the schema title from its controls', async ({ page }) => {
+    await page.goto('./#tlb-share');
+    for (const width of [1886, 1200, 375]) {
+        await page.setViewportSize({ width, height: 900 });
+        const title = (await page.locator('#schema-label').boundingBox())!;
+        const tabs = (await page.locator('#schema-tabs').boundingBox())!;
+        expect(tabs.y >= title.y + title.height || tabs.x >= title.x + title.width + 10).toBe(true);
+        for (const selector of ['#schema-label', '#fift-title', '#type-panel > summary']) {
+            const heading = page.locator(selector);
+            const box = (await heading.boundingBox())!;
+            const icon = (await heading.locator('.format-icon').boundingBox())!;
+            expect(Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2)).toBeLessThanOrEqual(1);
+        }
     }
-    await page.evaluate(() =>
-        Object.defineProperty(navigator, 'clipboard', {
-            value: {
-                writeText: (text: string) => {
-                    document.body.dataset.copied = text;
-                },
-            },
-        }),
+});
+
+test('resizes adjacent columns and lets the full Fift listing flow on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto('./#dns');
+    const boc = page.locator('.boc-field');
+    const width = async () => (await boc.boundingBox())!.width;
+    const initial = await width();
+    const [left, right] = await page.getByRole('separator').all();
+    await left.press('ArrowLeft');
+    expect(await width()).toBeGreaterThan(initial);
+    const box = (await right.boundingBox())!;
+    const start = box.x + box.width / 2;
+    await page.mouse.move(start, box.y + 24);
+    await page.mouse.down();
+    await page.mouse.move(start + 60, box.y + 24);
+    await page.mouse.up();
+    expect(await width()).toBeGreaterThan(initial + 60);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(left).toBeHidden();
+    const report = page.locator('#cell-fift');
+    await expect(report).toBeVisible();
+    expect(await report.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(
+        true,
     );
-    await copy.click();
-    await expect(page.locator('body')).toHaveAttribute('data-copied', expected);
-    await expect(page.getByRole('status').filter({ hasText: 'Hash copied' })).toHaveCount(1);
-    const child = page.getByRole('button', { name: 'Copy full hash of cell 1' });
-    const childHash = await child.locator('code').innerText();
-    expect(childHash).not.toBe(expected);
-    await child.press('Enter');
-    await expect(page.locator('body')).toHaveAttribute('data-copied', childHash);
 });
 
 test('preserves in-progress JSON, cursor position, folding and mobile editor input', async ({ page }) => {
@@ -538,17 +541,15 @@ test('inspects shared references and BoCs with multiple roots', async ({ page })
     await page.goto('./');
     const boc = page.locator('#boc');
     await boc.fill('b5ee9c7241010201000700020001010001f8f126ff3a');
-    await expect(page.locator('#cell-stats')).toHaveText('2 cells · root: 0 bits · 2 refs');
-    await page.locator('#cell-inspector summary').click();
-    const links = page.getByRole('button', { name: 'Go to cell 1', exact: true });
-    await expect(links).toHaveCount(2);
-    await links.last().click();
-    await expect(page.locator('#cell-list li').nth(1)).toBeFocused();
+    const report = page.locator('#cell-fift');
+    await expect(report).toContainText('2 cells · root: 0 bits · 2 refs');
+    await expect(report).toContainText('dup constant cell-1 ref,');
+    await expect(report).toContainText('cell-1 ref,\nb>');
     await boc.fill('b5ee9c7201010202000600010002aa0002bb');
-    await expect(page.locator('#cell-stats')).toHaveText('2 cells · 2 roots');
-    await expect(page.locator('#cell-list li > code')).toHaveText(['x{AA}', 'x{BB}']);
-    await expect(page.locator('#cell-list .cell-hash')).toHaveCount(2);
     await expect(page.locator('#boc-error')).toContainText('single root');
+    await page.locator('#schema').fill('');
+    await expect(report).toContainText('// 2 cells · 2 roots');
+    await expect(report).toContainText('<b x{BB} s,');
 });
 
 test('Data links preserve the editor text and regenerate its BoC', async ({ page }) => {
@@ -758,9 +759,14 @@ test('copies the visible schema, BoC, JSON, active export and inspection indepen
     await page.locator('#type-format').selectOption('typescript');
     await expect(page.locator('#type-output')).toContainText('Counter');
     await copy('Copy selected export', await page.locator('#type-output code').innerText());
-    await page.locator('#cell-inspector summary').click();
-    await copy('Copy cell inspection', /1 cell[^]*#0 · Root[^]*x\{2A\}[^]*[a-f0-9]{64}/i);
-    await expect(page.locator('#cell-list')).toBeVisible();
+    await copy(
+        'Copy Fift',
+        /1 cell[^]*#0 · Root · Ordinary · 8 bits · 0 refs · depth 0\n\/\/ hash [a-f0-9]{64}\n<b x\{2A\} s,\nb>$/i,
+    );
+    const hash = page.locator('#cell-fift button').first();
+    await hash.click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', (await hash.innerText()).trim());
+    await expect(page.locator('#cell-fift')).toBeVisible();
     await expect(page).toHaveURL(/#tolk-abi-counter$/);
 });
 

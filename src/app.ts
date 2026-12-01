@@ -5,6 +5,7 @@ import { renderDataForm } from './editor/data-form';
 import catalog from './samples.json';
 import { CellProcessor, defaultBoc, defaultSchema, Focus, TLBData } from './cell-processor';
 import { CodeEditor } from './editor/code-editor';
+import { setupColumnDividers } from './column-dividers';
 import { CellInspector } from './cell-inspector';
 import { bocPayload, decodeShareState, encodeShareState, payloadText } from './share/share';
 
@@ -260,6 +261,7 @@ export class App {
 
     constructor() {
         this.processor = new CellProcessor('');
+        setupColumnDividers();
         this.setupSamplePicker();
         this.setupEventListeners();
         void this.openFragment();
@@ -492,9 +494,7 @@ export class App {
         this.bindCopy(
             'cells',
             () => this.inspector.text,
-            () => {
-                window.getSelection()?.selectAllChildren(document.getElementById('cell-list')!);
-            },
+            () => this.inspector.selectText(),
         );
         tabs('schema-tabs', ['Tolk ABI', 'TL-B'], this.schemaTab, (name) => this.selectSchemaTab(name));
         this.typePanel.addEventListener('toggle', () => void this.refreshTypes());

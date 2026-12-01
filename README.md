@@ -3,6 +3,7 @@
 Open the [playground](https://ilyar.github.io/sample-tlb/) and choose a sample schema or paste your own
 
 - Paste a BoC to decode it as JSON, or edit JSON in Data to encode it back into a BoC
+- Fift shows bits, references, depth and hashes directly from the BoC. Copy the listing to rebuild the roots in order.
 - The runtime tries the last declared type first, and Decode as lets you choose another matching root
 - Data opens a form for the selected root. Switch to JSON to edit the text directly, or use Copy to copy it
 - Export types shows JSON Schema, TypeScript, Tolk, Python, Go and Kotlin declarations
