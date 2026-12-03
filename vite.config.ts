@@ -1,12 +1,37 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
 import { lezer } from '@lezer/generator/rollup';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { visualizer } from 'rollup-plugin-visualizer';
+
+const require = createRequire(import.meta.url);
+const runtimeVersion: string = JSON.parse(
+    readFileSync(require.resolve('@ton-community/tlb-runtime/package.json'), 'utf8'),
+).version;
+
+const projectPackage = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const demoVersion: string = projectPackage.version;
+const runtimeSource: string = projectPackage.devDependencies['@ton-community/tlb-runtime'];
+const runtimeCommit = runtimeSource.match(/\/releases\/download\/[^/]*-([0-9a-f]{7,40})\//i)?.[1].slice(0, 7);
+const runtimeBuildVersion = runtimeCommit ? `${runtimeVersion}+${runtimeCommit}` : runtimeVersion;
+const commitHash = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim().slice(0, 7);
+const playgroundVersion = `${demoVersion}+${commitHash}`;
 
 const isDevelop = !process.argv.includes('production');
 
 export default {
     base: isDevelop ? '/' : '/tlb/',
     plugins: [
+        {
+            name: 'application-versions',
+            transformIndexHtml(html: string) {
+                return html
+                    .replaceAll('%PLAYGROUND_VERSION%', playgroundVersion)
+                    .replaceAll('%RUNTIME_VERSION%', runtimeBuildVersion);
+            },
+        },
         lezer(),
         nodePolyfills({
             include: ['buffer'],

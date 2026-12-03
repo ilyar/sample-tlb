@@ -1,6 +1,6 @@
 {
   "name": "tlb",
-  "version": "1.0.0",
+  "version": "1.0.0-alpha",
   "description": "TLB Runtime playground for TON cells",
   "author": "Ilyar",
   "license": "MIT",
