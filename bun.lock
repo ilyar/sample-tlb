@@ -15,7 +15,7 @@
         "@lezer/lr": "^1.4.13",
         "@playwright/test": "^1.65.1",
         "@resvg/resvg-js": "^2.6.2",
-        "@ton-community/tlb-runtime": "https://github.com/ilyar/tlb-runtime/releases/download/alpha-next-3689b8c/ton-community-tlb-runtime-1.0.0-alpha.9.tgz",
+        "@ton-community/tlb-runtime": "https://github.com/ilyar/tlb-runtime/releases/download/pr13-1.1.0-fb92ba1/ton-community-tlb-runtime-1.1.0.tgz",
         "@ton/core": "^0.63.1",
         "@ton/crypto": "^3.3.0",
         "@ton/toolchain": "the-ton-tech/toolchain#v1",
@@ -335,7 +335,7 @@
 
     "@ton-community/tlb-parser": ["@ton-community/tlb-parser@0.1.5", "", { "dependencies": { "ohm-js": "^16.6.0" }, "bin": { "tlb-parser": "dist/cli.js" } }, "sha512-gHCy+5h8UwVQ2gCEd0LfS6cAisZtsbX4BXlq71JYUxHstPT6yTlB0Nv5UTOx0b5ua+pSpwsRqY6TE3II/VH6Sw=="],
 
-    "@ton-community/tlb-runtime": ["@ton-community/tlb-runtime@https://github.com/ilyar/tlb-runtime/releases/download/alpha-next-3689b8c/ton-community-tlb-runtime-1.0.0-alpha.9.tgz", { "dependencies": { "@ton-community/tlb-codegen": "2.0.0-beta.3", "@ton-community/tlb-parser": "^0.1.5", "@ton/crypto": "^3.3.0", "tlb-parser-v2": "npm:@ton-community/tlb-parser@^0.2.1" } }, "sha1-g33ftke9TEEMtuRdktoS1/4puQs="],
+    "@ton-community/tlb-runtime": ["@ton-community/tlb-runtime@https://github.com/ilyar/tlb-runtime/releases/download/pr13-1.1.0-fb92ba1/ton-community-tlb-runtime-1.1.0.tgz", { "dependencies": { "@ton-community/tlb-codegen": "2.0.0-beta.3", "@ton-community/tlb-parser": "^0.1.5", "@ton/crypto": "^3.3.0", "tlb-parser-v2": "npm:@ton-community/tlb-parser@^0.2.2" }, "peerDependencies": { "@ton/core": "^0.60.1 || ^0.61.0 || ^0.63.0" } }, "sha512-goubp/BTWYL3LLnGFpKSAh5ONx1aOlz+RvyKo8wPe+hELpvIqxYviXWg5wwplg6hZYOHeSLYfuAQeFTIo7yw2g=="],
 
     "@ton/core": ["@ton/core@0.63.1", "", {}, "sha512-hDWMjlKzc18W2E4OeV3hUP8ohRJNHPD4Wd1+AQJj8zshZyCRT0usrvnExgbNUTo/vntDqCGMzgYWbXxyaA+L4g=="],
 
@@ -1411,7 +1411,7 @@
 
     "tinyglobby": ["tinyglobby@0.2.17", "", { "dependencies": { "fdir": "^6.5.0", "picomatch": "^4.0.4" } }, "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g=="],
 
-    "tlb-parser-v2": ["@ton-community/tlb-parser@0.2.1", "", { "dependencies": { "ohm-js": "^v17.3.0" }, "bin": { "tlb-parser": "dist/cli.js" } }, "sha512-rGzECndrmDmeUNZjec+N734HD1uL5Nl2n+52to4WByqhqHOuGWItR7qsdjgwmxirMCflW6JI/2cbNFziUU4MZw=="],
+    "tlb-parser-v2": ["@ton-community/tlb-parser@0.2.2", "", { "dependencies": { "ohm-js": "^v17.3.0" }, "bin": { "tlb-parser": "dist/cli.js" } }, "sha512-1UJY5O3OQnOOniVSb5zlf9OhZrfk/07sbz9HKJn4uOU472ATTfxRxqH/WDytdHqqrIQcJDwEFHATxWuh6LFyQA=="],
 
     "to-buffer": ["to-buffer@1.2.2", "", { "dependencies": { "isarray": "^2.0.5", "safe-buffer": "^5.2.1", "typed-array-buffer": "^1.0.3" } }, "sha512-db0E3UJjcFhpDhAF4tLo03oli3pwl3dbnzXOUIlRKrp+ldk/VUxzpWYZENsw2SZiuBjHAk7DfB0VU7NKdpb6sw=="],
 
