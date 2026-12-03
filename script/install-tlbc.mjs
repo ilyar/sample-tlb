@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const version = process.argv[2]?.replace(/^v?/, 'v');
 if (process.argv.length !== 3 || !/^v\d+(?:\.\d+)+$/.test(version ?? '')) {
-    throw new Error('Usage: node scripts/install-tlbc.mjs <version> (example: v2026.11)');
+    throw new Error('Usage: node script/install-tlbc.mjs <version> (example: v2026.11)');
 }
 
 const target = fileURLToPath(new URL('../public/tlbc/', import.meta.url));

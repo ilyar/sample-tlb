@@ -14,7 +14,7 @@ Share copies the schema and the contents of the selected editor, including unfin
 
 Inspect a prepared link payload in the [TLB Share example](https://ilyar.github.io/tlb/#tlb-share) or read its [schema and implementation](src/share/)
 
-Example generate type declarations by schema [scripts/type-by-schema.mjs](scripts/type-by-schema.mjs)
+Example generate type declarations by schema [script/type-by-schema.mjs](script/type-by-schema.mjs)
 
 ## Local development
 

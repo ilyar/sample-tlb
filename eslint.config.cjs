@@ -2,7 +2,7 @@ const base = require('@ton/toolchain');
 
 module.exports = [
     ...base,
-    { ignores: ['public/tlbc/tlbc.js', 'scripts/local.mjs'] },
+    { ignores: ['public/tlbc/tlbc.js', 'script/local.mjs'] },
     {
         // Keep the checked-in example identical to runtime.toTypeScript().
         files: ['src/share/share.d.ts'],

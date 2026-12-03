@@ -6,7 +6,7 @@ const config: Config = {
     roots: ['<rootDir>/src'],
     testMatch: ['**/*.test.ts'],
     transform: {
-        '^.+\\.tlb$': '<rootDir>/scripts/jest-raw.cjs',
+        '^.+\\.tlb$': '<rootDir>/script/jest-raw.cjs',
         '^.+\\.ts$': [
             'ts-jest',
             {

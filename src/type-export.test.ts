@@ -79,7 +79,7 @@ test('keeps the reference Share declarations and playground preset in sync', () 
     try {
         const input = join(dir, 'share.tlb');
         writeFileSync(input, shareSchema);
-        execFileSync(process.execPath, [join(__dirname, '../scripts/type-by-schema.mjs'), input]);
+        execFileSync(process.execPath, [join(__dirname, '../script/type-by-schema.mjs'), input]);
         expect(readFileSync(join(dir, 'share.d.ts'), 'utf8')).toBe(
             readFileSync(join(__dirname, 'share/share.d.ts'), 'utf8'),
         );
