@@ -18,16 +18,18 @@ Example generate type declarations by schema [scripts/type-by-schema.mjs](script
 
 ## Local development
 
+Use Node.js 24 and Bun 1.4.5, run commands from the repository root
+
 ```bash
-yarn
-yarn dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
 Open [the local playground](http://127.0.0.1:5173/) in your browser. If port 5173 is busy, use the URL Vite prints next to `Local:`. Keep the terminal open while using the playground. Press `Ctrl+C` to stop the server.
 
-Run `yarn lint`, `yarn test` and `yarn test:e2e` to check changes, then `yarn build` for a production build
+Run `bun run lint`, `bun run test` and `bun run test:e2e` to check changes, then `bun run build` for a production build
 
-After upgrading Vite, restart `yarn dev`. To test the running playground, use `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173/ yarn test:e2e` with the address printed by Vite.
+After upgrading Vite, restart `bun run dev`. To test the running playground, use `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173/ bun run test:e2e` with the address printed by Vite.
 
 To add a preset, provide `title`, `schema` and `boc` in the [sample catalog](src/samples.json). Use a TLB string or a Tolk ABI 1.0 JSON object for `schema`. The playground opens each sample in the selected schema tab. [Catalog JSON Schema](src/samples.schema.json)
 

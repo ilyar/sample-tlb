@@ -9,10 +9,10 @@
   "scripts": {
     "postinstall": "node scripts/install-tlbc.mjs v2026.11",
     "gen:type": "node scripts/type-by-schema.mjs src/share/share.tlb",
-    "lint": "npm run lint:samples && eslint . --max-warnings 0",
+    "lint": "bun run lint:samples && eslint . --max-warnings 0",
     "lint:samples": "ajv validate --spec=draft2020 --strict=true -s src/samples.schema.json -d src/samples.json",
     "optimize:svg": "git ls-files -co --exclude-per-directory=.gitignore --deduplicate -z -- '*.svg' | xargs -0 svgo --pretty --indent 2 --eol lf --final-newline",
-    "lint:fix": "npm run optimize:svg && npm run lint:samples && eslint . --max-warnings 0 --fix",
+    "lint:fix": "bun run optimize:svg && bun run lint:samples && eslint . --max-warnings 0 --fix",
     "test": "jest --config jest.config.ts",
     "test:watch": "jest --config jest.config.ts --watch",
     "test:coverage": "jest --config jest.config.ts --coverage",
@@ -21,9 +21,9 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
     "test:e2e:install": "playwright install",
-    "qa": "yarn lint && yarn test && yarn test:e2e",
+    "qa": "bun run lint && bun run test && bun run test:e2e",
     "dev": "vite --host 127.0.0.1 --logLevel info --clearScreen false",
-    "build": "npm run optimize:svg && tsc && vite build --mode production && node scripts/render-preview.mjs",
+    "build": "bun run optimize:svg && tsc && vite build --mode production && node scripts/render-preview.mjs",
     "release": "gh workflow run release.yml --ref main",
     "preview": "vite preview"
   },
@@ -57,5 +57,5 @@
     "vite": "^8.4.0",
     "vite-plugin-node-polyfills": "^0.28.0"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  "packageManager": "bun@1.4.5"
 }

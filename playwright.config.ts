@@ -46,7 +46,7 @@ export default defineConfig({
     webServer: liveURL
         ? undefined
         : {
-              command: `npm run build && node_modules/.bin/vite preview --base /tlb/ --host 127.0.0.1 --port ${port} --strictPort`,
+              command: `bun run build && node_modules/.bin/vite preview --base /tlb/ --host 127.0.0.1 --port ${port} --strictPort`,
               url: baseURL,
               reuseExistingServer: false,
               timeout: 120 * 1000,
