@@ -1,7 +1,7 @@
 {
   "name": "tlb",
   "version": "1.0.0-alpha",
-  "description": "TLB Runtime playground for TON cells",
+  "description": "Decode and encode TVM cells",
   "author": "Ilyar",
   "license": "MIT",
   "type": "module",
