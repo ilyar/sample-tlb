@@ -31,7 +31,7 @@ Run `bun run lint`, `bun run test` and `bun run test:e2e` to check changes, then
 
 After upgrading Vite, restart `bun run dev`. To test the running playground, use `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173/ bun run test:e2e` with the address printed by Vite.
 
-To add a preset, provide `title`, `schema` and `boc` in the [sample catalog](src/samples.json). Use a TLB string or a Tolk ABI 1.0 JSON object for `schema`. The playground opens each sample in the selected schema tab. [Catalog JSON Schema](src/samples.schema.json)
+To add a preset, provide `title`, `schema` and `boc` in the [sample catalog](data/samples.json). Use a TLB string or a Tolk ABI 1.0 JSON object for `schema`. The playground opens each sample in the selected schema tab. [Catalog JSON Schema](data/schema.json)
 
 ## Codeberg mirror
 

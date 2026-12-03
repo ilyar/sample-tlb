@@ -10,7 +10,7 @@
     "postinstall": "node scripts/install-tlbc.mjs v2026.11",
     "gen:type": "node scripts/type-by-schema.mjs src/share/share.tlb",
     "lint": "bun run lint:samples && eslint . --max-warnings 0",
-    "lint:samples": "ajv validate --spec=draft2020 --strict=true -s src/samples.schema.json -d src/samples.json",
+    "lint:samples": "ajv validate --spec=draft2020 --strict=true -s data/schema.json -d data/samples.json",
     "optimize:svg": "git ls-files -co --exclude-per-directory=.gitignore --deduplicate -z -- '*.svg' | xargs -0 svgo --pretty --indent 2 --eol lf --final-newline",
     "lint:fix": "bun run optimize:svg && bun run lint:samples && eslint . --max-warnings 0 --fix",
     "test": "jest --config jest.config.ts",

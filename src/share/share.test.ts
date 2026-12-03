@@ -3,7 +3,7 @@ import { deflateRawSync } from 'node:zlib';
 import { beginCell, Cell } from '@ton/core';
 import { runtimeBy } from '@ton-community/tlb-runtime';
 
-import samples from '../samples.json';
+import samples from '../../data/samples.json';
 import { bocPayload, payloadText, shareRuntime, encodeShareState, decodeShareState } from './share';
 import type { Payload, Share } from './share.d';
 

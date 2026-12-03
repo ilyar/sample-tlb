@@ -2,7 +2,7 @@ import { runtimeBy, Result, type TolkABI, type TLBRuntime, type TypeExportOption
 
 import '@ton-community/tlb-runtime/type-export.js';
 import { renderDataForm } from './editor/data-form';
-import catalog from './samples.json';
+import catalog from '../data/samples.json';
 import { CellProcessor, defaultBoc, defaultSchema, Focus, TLBData } from './cell-processor';
 import { CodeEditor } from './editor/code-editor';
 import { setupColumnDividers } from './column-dividers';

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ilyar/tlb/blob/main/src/samples.schema.json",
+  "$id": "https://github.com/ilyar/tlb/blob/main/data/schema.json",
   "title": "Playground samples",
   "type": "array",
   "items": {

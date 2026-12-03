@@ -4,8 +4,8 @@ import { runtimeBy, TLBSchemaError } from '@ton-community/tlb-runtime';
 import Ajv2020 from 'ajv/dist/2020';
 
 import { readBocRoots } from './boc';
-import catalogSchema from './samples.schema.json';
-import samples from './samples.json';
+import catalogSchema from '../data/schema.json';
+import samples from '../data/samples.json';
 import { CellProcessor } from './cell-processor';
 
 describe('documentation samples', () => {

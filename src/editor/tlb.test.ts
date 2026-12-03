@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { buildParser } from '@lezer/generator';
 import { runtimeBy } from '@ton-community/tlb-runtime';
 
-import samples from '../samples.json';
+import samples from '../../data/samples.json';
 
 const parser = buildParser(readFileSync(join(__dirname, 'tlb.grammar'), 'utf8'));
 

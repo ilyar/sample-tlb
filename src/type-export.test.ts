@@ -7,7 +7,7 @@ import { beginCell } from '@ton/core';
 import { runtimeBy } from '@ton-community/tlb-runtime';
 
 import { CellProcessor } from './cell-processor';
-import samples from './samples.json';
+import samples from '../data/samples.json';
 import shareSchema from './share/share.tlb?raw';
 import { exportTypes } from './type-export';
 
