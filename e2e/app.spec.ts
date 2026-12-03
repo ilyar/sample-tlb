@@ -54,7 +54,7 @@ test('keeps the sample picker readable on narrow screens', async ({ page }) => {
             .toBeGreaterThan(150);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    await picker.selectOption({ label: 'TL-B Share' });
+    await picker.selectOption({ label: 'TLB Share' });
     await expect(page).toHaveURL(/#tlb-share$/);
 });
 
@@ -87,7 +87,7 @@ test.describe('UI Functionality E2E Tests', () => {
             await expect(page.locator('#abi')).toContainText('Either_right', { timeout: 250 });
         }).toPass({ timeout: 10000 });
         await expect(page.locator('#abi-error')).toBeEmpty();
-        await page.locator('#schema-tabs').getByText('TL-B', { exact: true }).click();
+        await page.locator('#schema-tabs').getByText('TLB', { exact: true }).click();
         await picker.selectOption({ label: 'Maybe' });
         await expect(mainPage.schemaField).toHaveText(/nothing\$0/);
         await expect(mainPage.bocField).not.toHaveValue('');
@@ -314,17 +314,17 @@ test('reads a share envelope pasted into BoC using the documented schema', async
     const payload = new URL(page.url()).hash.slice('#share='.length);
     const picker = page.getByRole('combobox', { name: 'Sample schemas' });
     await expect(picker.locator('optgroup[label="Usecase"] option')).toHaveText([
-        'TL-B Share',
+        'TLB Share',
         'Inline SnakeString',
         'Referenced SnakeString',
         'Tolk ABI counter',
     ]);
-    await picker.selectOption({ label: 'TL-B Share' });
+    await picker.selectOption({ label: 'TLB Share' });
     await expect(page).toHaveURL(/#tlb-share$/);
     await expect(page.locator('#data')).toContainText('"kind": "Share"');
     await expect(page.locator('#sample-source')).toHaveAttribute(
         'href',
-        'https://github.com/ilyar/sample-tlb/blob/main/src/share/share.ts',
+        'https://github.com/ilyar/tlb/blob/main/src/share/share.ts',
     );
     await page.locator('#boc').fill(payload);
     const selector = page.locator('#root-type');
@@ -455,7 +455,7 @@ test('switches the disclosure icon when exporting types', async ({ page }) => {
     await expect(open).toBeHidden();
 });
 
-test('links TL-B and JSON colors and inspects independent BoC structure', async ({ page }) => {
+test('links TLB and JSON colors and inspects independent BoC structure', async ({ page }) => {
     await page.goto('./#dns');
     await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#schema .tok-tag').first()).toBeVisible();
@@ -722,12 +722,12 @@ test('keeps the selected schema format across samples and synchronizes edits', a
     await expect(page.locator('#abi')).toContainText('abi_schema_version');
     await page.locator('#docs-sample').selectOption({ label: 'Comments' });
     await expect(page.locator('#abi')).toContainText('Flag');
-    await formats.getByText('TL-B', { exact: true }).click();
+    await formats.getByText('TLB', { exact: true }).click();
     await page.locator('#schema').fill('_ value:uint8 = Edited;');
     await formats.getByText('Tolk ABI').click();
     const abi = JSON.parse(await page.locator('#abi').innerText());
     await page.locator('#abi').fill(JSON.stringify(abi).replaceAll('Edited', 'FromAbi'));
-    await formats.getByText('TL-B', { exact: true }).click();
+    await formats.getByText('TLB', { exact: true }).click();
     await expect(page.locator('#schema')).toContainText('FromAbi');
 });
 
@@ -749,7 +749,7 @@ test('copies the visible schema, BoC, JSON, active export and inspection indepen
         await expect(page.locator('body')).toHaveAttribute('data-copied', expected);
         await expect(button).toHaveClass(/copied/);
     };
-    await page.getByRole('tab', { name: 'TL-B', exact: true }).click();
+    await page.getByRole('tab', { name: 'TLB', exact: true }).click();
     await copy('Copy schema', await page.locator('#schema').innerText());
     await page.getByRole('tab', { name: 'Tolk ABI', exact: true }).click();
     await copy('Copy schema', /"abi_schema_version"/);
@@ -793,7 +793,7 @@ test('aligns editors and keeps copy feedback inside each button', async ({ page 
         expect(await boxes()).toEqual(before);
     }
     await expect(page.locator('#share-data')).toHaveAccessibleName('Share');
-    const schema = page.getByRole('tab', { name: 'TL-B', exact: true });
+    const schema = page.getByRole('tab', { name: 'TLB', exact: true });
     await schema.focus();
     await schema.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Tolk ABI' })).toBeFocused();

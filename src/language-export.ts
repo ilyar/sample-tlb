@@ -223,7 +223,7 @@ export function exportModel<T>(runtime: TLBRuntime<T>, language: Language, optio
             warnings.add('Custom packing is required for ' + raw + '.');
             type = 'slice';
         }
-        if (field.optional) warnings.add('Conditional fields require their TL-B presence condition when packing.');
+        if (field.optional) warnings.add('Conditional fields require their TLB presence condition when packing.');
         return raw.startsWith('^') ? `Cell<${type}>` : type;
     }
 
@@ -253,7 +253,7 @@ export function exportModel<T>(runtime: TLBRuntime<T>, language: Language, optio
             if (language === 'go')
                 return `    ${fieldName} ${type} \`json:"${f.name}${f.optional ? ',omitempty' : ''}"\``;
             const property = kotlinKeywords.has(fieldName) ? '`' + fieldName + '`' : fieldName;
-            const source = fieldName === f.name ? '' : `    // TL-B field: ${f.name}\n`;
+            const source = fieldName === f.name ? '' : `    // TLB field: ${f.name}\n`;
             return source + `    val ${property}: ${type}${f.optional ? ' = null' : ''}`;
         });
         if (language === 'swift') blocks.push(`struct ${name} {\n${lines.join('\n')}\n}`);
@@ -325,14 +325,14 @@ export function exportModel<T>(runtime: TLBRuntime<T>, language: Language, optio
             let prefix = '';
             if (language === 'tolk' && ctor) {
                 if (ctor.constraints.length || ctor.fields.some((f) => f.subFields.length))
-                    warnings.add('Check TL-B constraints and inline groups before packing.');
+                    warnings.add('Check TLB constraints and inline groups before packing.');
                 // The runtime also exposes inferred parameters in decoded objects. These occupy no bits.
                 fields = fields.filter(
                     (f) => !f.optional || ctor.fields.some((src) => !src.implicit && src.name === f.name),
                 );
                 if (ctor.tag.bitLen)
                     prefix = '(0b' + BigInt(ctor.tag.binary).toString(2).padStart(ctor.tag.bitLen, '0') + ') ';
-                else if (union) warnings.add('Untagged TL-B alternatives require custom packing.');
+                else if (union) warnings.add('Untagged TLB alternatives require custom packing.');
             }
             record(variant, fields, v, union ? name : undefined, prefix, t.name);
             return variant;

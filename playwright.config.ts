@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const headless = true;
 const port = 4173;
 const liveURL = process.env.PLAYWRIGHT_BASE_URL;
-const baseURL = liveURL || `http://127.0.0.1:${port}/sample-tlb/`;
+const baseURL = liveURL || `http://127.0.0.1:${port}/tlb/`;
 
 export default defineConfig({
     testDir: './e2e',
@@ -46,7 +46,7 @@ export default defineConfig({
     webServer: liveURL
         ? undefined
         : {
-              command: `npm run build && node_modules/.bin/vite preview --base /sample-tlb/ --host 127.0.0.1 --port ${port} --strictPort`,
+              command: `npm run build && node_modules/.bin/vite preview --base /tlb/ --host 127.0.0.1 --port ${port} --strictPort`,
               url: baseURL,
               reuseExistingServer: false,
               timeout: 120 * 1000,

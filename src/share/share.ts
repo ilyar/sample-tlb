@@ -37,7 +37,7 @@ export async function decodeShareState(hash: string): Promise<Share | undefined>
         return shareRuntime.decodeCell(await decodeContainer(value), { rootType: 'Share', exact: true });
     } catch (error) {
         // eslint-disable-next-line no-console -- Invalid external links should be visible in the browser console.
-        console.warn('Unable to load shared TL-B link:', error);
+        console.warn('Unable to load shared TLB link:', error);
         return undefined;
     }
 }

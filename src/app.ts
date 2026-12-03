@@ -62,7 +62,7 @@ function tabs(id: string, names: string[], selected: string, select: (name: stri
                 button.prepend(icon);
             }
             const panelId = {
-                'TL-B': 'schema-editor',
+                TLB: 'schema-editor',
                 'Tolk ABI': 'abi-editor',
                 Form: 'data-form',
                 JSON: 'data-editor',
@@ -109,11 +109,11 @@ export class App {
         this.handleSchemaChange(value);
         this.inspector.update(this.bocField.value);
     });
-    private schemaTab = 'TL-B';
+    private schemaTab = 'TLB';
     private schemaSource = '';
     private selectSchemaTab(name: string) {
         this.schemaTab = name;
-        document.getElementById('schema-editor')!.hidden = name !== 'TL-B';
+        document.getElementById('schema-editor')!.hidden = name !== 'TLB';
         document.getElementById('abi-editor')!.hidden = name !== 'Tolk ABI';
         document.getElementById('abi-error')!.hidden = name !== 'Tolk ABI';
     }
@@ -147,7 +147,7 @@ export class App {
             this.abiField.value = '';
             const reason = error instanceof Error ? error.message : 'Unsupported layout.';
             status.textContent =
-                reason + ' Automatic conversion to Tolk ABI is unavailable for this schema. Continue in the TL-B tab.';
+                reason + ' Automatic conversion to Tolk ABI is unavailable for this schema. Continue in the TLB tab.';
         }
     }
     private readonly dataField = new CodeEditor('data', (value) => this.editData(value));
@@ -496,7 +496,7 @@ export class App {
             () => this.inspector.text,
             () => this.inspector.selectText(),
         );
-        tabs('schema-tabs', ['Tolk ABI', 'TL-B'], this.schemaTab, (name) => this.selectSchemaTab(name));
+        tabs('schema-tabs', ['Tolk ABI', 'TLB'], this.schemaTab, (name) => this.selectSchemaTab(name));
         this.typePanel.addEventListener('toggle', () => void this.refreshTypes());
         this.typeFormat.addEventListener('change', () => void this.refreshTypes());
         this.copyTypes.addEventListener('click', async () => {

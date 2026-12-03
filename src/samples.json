@@ -8,7 +8,8 @@
   },
   {
     "group": "Syntax and semantics",
-    "title": "TL-B Scheme",
+    "id": "tl-b-scheme",
+    "title": "TLB Scheme",
     "schema": "_ {x:#} my_val:(## x) = A x;\n_ value:(A 8) = Example;",
     "boc": "te6cckEBAQEAAwAAAio1wYMK",
     "kind": "Example",
@@ -242,12 +243,12 @@
   {
     "id": "tlb-share",
     "group": "Usecase",
-    "title": "TL-B Share",
+    "title": "TLB Share",
     "schema": "string#_ tail:Any = SnakeString;\ntext$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
     "boc": "te6ccgEBAwEAPwACAwFmAQIAMF8gdmFsdWU6dWludDggPSBFeGFtcGxlOwA6eyJraW5kIjoiRXhhbXBsZSIsInZhbHVlIjo0Mn0=",
     "kind": "Share",
-    "documentation": "https://github.com/ilyar/sample-tlb/blob/main/src/share/share.ts",
-    "documentationTitle": "View the TL-B Share implementation on GitHub"
+    "documentation": "https://github.com/ilyar/tlb/blob/main/src/share/share.ts",
+    "documentationTitle": "View the TLB Share implementation on GitHub"
   },
   {
     "title": "Inline SnakeString",

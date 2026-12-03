@@ -1,7 +1,7 @@
 {
-  "name": "sample-tlb",
+  "name": "tlb",
   "version": "1.0.0",
-  "description": "TL-B Runtime sample",
+  "description": "TLB Runtime playground for TON cells",
   "author": "Ilyar",
   "license": "MIT",
   "type": "module",

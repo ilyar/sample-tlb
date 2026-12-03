@@ -103,7 +103,7 @@ export class CodeEditor {
                 bracketMatching(),
                 EditorView.lineWrapping,
                 keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap]),
-                placeholder(id === 'data' ? 'Data in JSON' : id === 'abi' ? 'Tolk ABI JSON' : 'TL-B schema'),
+                placeholder(id === 'data' ? 'Data in JSON' : id === 'abi' ? 'Tolk ABI JSON' : 'TLB schema'),
                 EditorState.tabSize.of(2),
                 EditorView.contentAttributes.of({
                     id,
