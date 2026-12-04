@@ -719,6 +719,20 @@ test('exports Share to C++ with builtin SnakeString', async ({ page }) => {
     await expect(page.locator('#copy-types')).toBeEnabled();
 });
 
+test('exports Share from Tolk ABI to C++ with builtin SnakeString', async ({ page }) => {
+    await page.goto('./#tlb-share');
+    await page.locator('#schema-tabs').getByText('Tolk ABI', { exact: true }).click();
+    await expect(page.locator('#abi')).toContainText('unique_types');
+    const abi = await page.locator('#abi').innerText();
+    await page.locator('#type-panel summary').click();
+    await page.locator('#type-format').selectOption('cpp');
+    await page.locator('#export-tabs').getByRole('tab', { name: 'schema-auto.cpp', exact: true }).click();
+    await expect(page.locator('#type-output')).toContainText('t_SnakeString');
+    await expect(page.locator('#type-error')).toBeEmpty();
+    await expect(page.locator('#copy-types')).toBeEnabled();
+    await expect(page.locator('#abi')).toHaveText(abi);
+});
+
 test('keeps the original ABI across tabs and shares it with the cell', async ({ page }) => {
     await page.goto('./#tolk-abi-counter');
     const formats = page.locator('#schema-tabs');

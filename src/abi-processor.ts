@@ -276,7 +276,8 @@ export class AbiProcessor {
 
     async toTLB(): Promise<string> {
         const { abiToTLB } = await import('@ton-community/tlb-runtime/tolk-abi');
-        return abiToTLB(JSON.parse(this.source));
+        // runtime 1.2.0 emits this declaration, but tlbc now provides SnakeString as a builtin.
+        return abiToTLB(JSON.parse(this.source)).replace(/^string#_ tail:Any = SnakeString;\r?\n?/m, '');
     }
 
     contractWrapper(): string {
