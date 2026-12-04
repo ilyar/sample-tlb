@@ -17,6 +17,8 @@ Press `Ctrl+C` to stop the server, restart it after upgrading Vite
 
 ## Check
 
+`bun install` configures the Git pre-commit hook to run `bun qa`, failed checks block the commit
+
 Install Playwright browsers once:
 
 ```bash
