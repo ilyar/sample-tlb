@@ -3,16 +3,16 @@ name: Build and publish tlbc WASM
 on:
   workflow_dispatch:
     inputs:
-      source_ref:
-        description: TON commit or ref to build
+      pull_request:
+        description: TON pull request to build
         required: true
-        default: refs/pull/2593/head
+        default: '2593'
 
 permissions:
   contents: read
 
 concurrency:
-  group: tlbc-wasm-${{ inputs.source_ref }}
+  group: tlbc-wasm-${{ inputs.pull_request }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +22,8 @@ jobs:
     container: emscripten/emsdk:4.0.17
     outputs:
       revision: ${{ steps.source.outputs.revision }}
+      version: ${{ steps.source.outputs.version }}
+      tag: ${{ steps.source.outputs.tag }}
     steps:
       - name: Install build tools
         run: apt-get update && apt-get install -y autoconf automake libtool zip
@@ -31,23 +33,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ton-blockchain/ton
-          ref: ${{ inputs.source_ref }}
+          ref: refs/pull/${{ inputs.pull_request }}/head
+          fetch-depth: 0
           path: ton
           submodules: recursive
           persist-credentials: false
       - name: Record source revision
         id: source
-        shell: bash
-        run: echo "revision=$(git -C ton rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          TON_PR: ${{ inputs.pull_request }}
+        run: node script/package-tlbc-wasm.mjs ton "$RUNNER_TEMP/tlbc" "$TON_PR"
       - name: Build tlbc
         run: bash script/build-tlbc-wasm.sh ton "$RUNNER_TEMP/tlbc-build" "$RUNNER_TEMP/tlbc"
       - name: Test compiler and package artifacts
-        env:
-          TON_REVISION: ${{ steps.source.outputs.revision }}
         run: |
           node script/test-tlbc-wasm.mjs "$RUNNER_TEMP/tlbc"
-          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/tlbc/source.json", JSON.stringify({repository:"https://github.com/ton-blockchain/ton", revision:process.env.TON_REVISION, emscripten:"4.0.17"}, null, 2) + "\n")'
-          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/tlbc/package.json", JSON.stringify({name:"@ilyar/tlbc-wasm", version:"0.0.0-preview+" + process.env.TON_REVISION.slice(0,7), description:"TON TL-B compiler for WebAssembly", license:"GPL-2.0-or-later", main:"tlbc.js"}, null, 2) + "\n")'
           mkdir -p "$RUNNER_TEMP/release"
           cp script/build-tlbc-wasm.sh "$RUNNER_TEMP/tlbc/"
           tar --exclude=.git -czf "$RUNNER_TEMP/release/tlbc-source.tar.gz" -C ton .
@@ -77,15 +77,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TON_REVISION: ${{ needs.build.outputs.revision }}
+          TLBC_VERSION: ${{ needs.build.outputs.version }}
+          TLBC_TAG: ${{ needs.build.outputs.tag }}
+          TON_PR: ${{ inputs.pull_request }}
         run: |
           cd release
           sha256sum --check SHA256SUMS
-          tag="tlbc-$TON_REVISION"
+          tag="$TLBC_TAG"
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "Release $tag already exists, leaving its assets unchanged"
             exit 0
           fi
           gh release create "$tag" tlbc-wasm.zip tlbc-source.tar.gz ./*.tgz SHA256SUMS \
             --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "tlbc WASM ${TON_REVISION:0:7}" \
-            --notes "Source: https://github.com/ton-blockchain/ton/commit/$TON_REVISION"
+            --title "tlbc WASM $TLBC_VERSION" \
+            --notes "PR: https://github.com/ton-blockchain/ton/pull/$TON_PR | Source: https://github.com/ton-blockchain/ton/commit/$TON_REVISION"
