@@ -55,6 +55,10 @@ export default {
     ],
     define: {
         global: 'globalThis',
+        'import.meta.env.GENERATOR_RUNTIME': JSON.stringify(`@ton-community/tlb-runtime ${runtimeBuildVersion}`),
+        'import.meta.env.GENERATOR_ABI': JSON.stringify(`@ton/tolk-abi-to-typescript ${abiCodecVersion}`),
+        'import.meta.env.GENERATOR_TLBC': JSON.stringify(`tlbc ${tlbcVersion}`),
+        'import.meta.env.GENERATOR_PLAYGROUND': JSON.stringify(`playground ${playgroundVersion}`),
     },
     resolve: {
         dedupe: ['@codemirror/view', '@codemirror/state', '@codemirror/language'],

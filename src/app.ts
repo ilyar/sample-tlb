@@ -14,6 +14,7 @@ import { CellInspector } from './cell-inspector';
 import { bocPayload, encodeShareState, payloadText } from './share/tlb/share';
 import shareSchema from './share/tlb/share.tlb?raw';
 import { decodeLinkState } from './share-links';
+import { withExportHeader } from './export-header';
 
 interface Sample {
     id?: string;
@@ -294,7 +295,10 @@ export class App {
             if (!(processor instanceof CellProcessor) && this.typeFormat.value === 'typescript') {
                 const { highlightExport } = await import('./editor/export-highlight');
                 if (revision !== this.typeRevision) return;
-                this.typeOutput.innerHTML = highlightExport(processor.contractWrapper(), 'typescript');
+                this.typeOutput.innerHTML = highlightExport(
+                    withExportHeader(processor.contractWrapper(), 'typescript', true),
+                    'typescript',
+                );
                 this.copyTypes.disabled = false;
                 return;
             }
@@ -314,7 +318,7 @@ export class App {
                     }
                     const files = Object.keys(data.files);
                     const show = (name: string) => {
-                        this.typeOutput.innerHTML = highlightExport(data.files[name], 'cpp');
+                        this.typeOutput.innerHTML = highlightExport(withExportHeader(data.files[name], 'cpp'), 'cpp');
                         this.copyTypes.disabled = false;
                         this.resetCopied(this.copyTypes);
                     };
@@ -344,7 +348,7 @@ export class App {
                 ...(processor instanceof CellProcessor ? this.typeOptions : {}),
             };
             const format = this.typeFormat.value;
-            const source = exportTypes(compiled.value, format, options);
+            const source = withExportHeader(exportTypes(compiled.value, format, options), format);
             this.typeOutput.innerHTML = highlightExport(source, format);
             this.copyTypes.disabled = false;
         } catch (error) {
