@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url);
 const codecVersion = JSON.parse(
     readFileSync(require.resolve('@ton/tolk-abi-to-typescript/package.json'), 'utf8'),
 ).version;
+const tlbcVersion = JSON.parse(readFileSync(require.resolve('@ilyar/tlbc-wasm/package.json'), 'utf8')).version;
 
 function legacyLink(schema: unknown, boc: string) {
     const source = typeof schema === 'string' ? schema : JSON.stringify(schema);
@@ -33,6 +34,11 @@ test('loads the ABI codec only when opening ABI and displays installed versions'
     );
     await expect(page.locator('.ilyar-colophon')).toHaveAttribute('href', 'https://github.com/ilyar');
     await expect(page.locator('#abi-codec-version')).toHaveText(codecVersion);
+    await expect(page.locator('#tlbc-version')).toHaveText(tlbcVersion);
+    await expect(page.getByRole('link', { name: 'tlbc', exact: true })).toHaveAttribute(
+        'href',
+        'https://github.com/ton-blockchain/ton/pull/2593',
+    );
     await expect(page.locator('.app-versions a').filter({ hasText: '@ton/tolk-abi-to-typescript' })).toHaveAttribute(
         'href',
         'https://npmjs.com/package/@ton/tolk-abi-to-typescript',

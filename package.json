@@ -33,7 +33,7 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
-    "@ilyar/tlbc-wasm": "https://github.com/ilyar/tlb/releases/download/tlbc-e05ed9eb8681d3b008b128d0feae8e2594df382d/ilyar-tlbc-wasm-0.0.0-preview+e05ed9e.tgz",
+    "@ilyar/tlbc-wasm": "https://github.com/ilyar/tlb/releases/download/tlbc-2026.8.0+pr.2593.e05ed9e/ilyar-tlbc-wasm-2026.8.0+pr.2593.e05ed9e.tgz",
     "@lezer/generator": "^1.8.1",
     "@lezer/highlight": "^1.2.5",
     "@lezer/lr": "^1.4.13",
