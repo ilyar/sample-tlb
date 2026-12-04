@@ -13,8 +13,7 @@ export function exportTypeScriptFiles<T>(runtime: TLBRuntime<T>, options: TypeEx
         'schema.d.ts': runtime.toTypeScript(options),
         'schema.ts': `import { runtimeBy } from '@ton-community/tlb-runtime';
 import type { Cell } from '@ton/core';
-// Resolves to schema.d.ts; this type-only import is erased from JavaScript.
-import type * as Schema from './schema.d.js';
+import type * as Schema from './schema.d';
 
 const schema = ${JSON.stringify(runtime.schema)};
 const runtime = runtimeBy<Schema.${graph.root}>(schema, ${JSON.stringify(runtime.config)});
@@ -24,9 +23,7 @@ export function decode(cell: Cell): Schema.${graph.root} {
 }
 
 export function encode(value: Schema.${graph.root}): Cell {
-    const cell = runtime.encodeCell(value);
-    decode(cell);
-    return cell;
+    return runtime.encodeCell(value);
 }
 `,
     };

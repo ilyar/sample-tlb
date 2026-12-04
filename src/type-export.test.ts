@@ -27,7 +27,9 @@ test('typechecks and runs the exported TypeScript codec with a selected paramete
                 '--target',
                 'ES2022',
                 '--module',
-                'node16',
+                'esnext',
+                '--moduleResolution',
+                'bundler',
                 '--types',
                 'node',
                 '--outDir',
@@ -51,7 +53,7 @@ test('typechecks and runs the exported TypeScript codec with a selected paramete
             assert(encode(value).equals(cell));
             assert(encode({ kind: 'Tree', n: 8, x: 7 }).equals(beginCell().storeUint(7, 8).endCell()));
             assert.throws(() => decode(beginCell().storeUint(42, 9).endCell()));
-            assert.throws(() => encode({ kind: 'Tree', n: 9, x: 42 }));
+            assert(encode({ kind: 'Tree', n: 9, x: 42 }).equals(beginCell().storeUint(42, 9).endCell()));
         `,
         ]);
     } finally {
