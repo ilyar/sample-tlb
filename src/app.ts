@@ -338,7 +338,7 @@ export class App {
                     ? processor.compiled
                     : { success: true as const, value: runtimeBy<unknown>(schema) };
             if (!compiled.success) throw compiled.error;
-            const [{ exportTypes }, { highlightExport }] = await Promise.all([
+            const [{ exportTypes, exportTypeScriptFiles }, { highlightExport }] = await Promise.all([
                 import('./type-export'),
                 import('./editor/export-highlight'),
             ]);
@@ -348,6 +348,22 @@ export class App {
                 ...(processor instanceof CellProcessor ? this.typeOptions : {}),
             };
             const format = this.typeFormat.value;
+            if (format === 'typescript') {
+                const files = exportTypeScriptFiles(compiled.value, options);
+                const names = Object.keys(files) as (keyof typeof files)[];
+                const show = (name: string) => {
+                    const source = withExportHeader(
+                        files[name as keyof typeof files],
+                        name === 'schema.ts' ? 'typescript-wrapper' : 'typescript',
+                    );
+                    this.typeOutput.innerHTML = highlightExport(source, 'typescript');
+                    this.copyTypes.disabled = false;
+                    this.resetCopied(this.copyTypes);
+                };
+                tabs('export-tabs', names, names[0], show);
+                show(names[0]);
+                return;
+            }
             const source = withExportHeader(exportTypes(compiled.value, format, options), format);
             this.typeOutput.innerHTML = highlightExport(source, format);
             this.copyTypes.disabled = false;

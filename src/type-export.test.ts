@@ -9,7 +9,55 @@ import { runtimeBy } from '@ton-community/tlb-runtime';
 import { CellProcessor } from './cell-processor';
 import samples from '../data/samples.json';
 import shareSchema from './share/tlb/share.tlb?raw';
-import { exportTypes } from './type-export';
+import { exportTypes, exportTypeScriptFiles } from './type-export';
+
+test('typechecks and runs the exported TypeScript codec with a selected parameterized root', () => {
+    const schema = '_ {n:#} x:(## n) = Tree n; _ y:uint1 = Other;';
+    const files = exportTypeScriptFiles(runtimeBy(schema), { rootType: 'Tree', args: [8] });
+    const dir = mkdtempSync(join(process.cwd(), 'node_modules/.codec-test-'));
+    try {
+        for (const [name, source] of Object.entries(files)) writeFileSync(join(dir, name), source);
+        execFileSync(
+            process.execPath,
+            [
+                require.resolve('typescript/bin/tsc'),
+                '--ignoreConfig',
+                '--strict',
+                '--skipLibCheck',
+                '--target',
+                'ES2022',
+                '--module',
+                'node16',
+                '--types',
+                'node',
+                '--outDir',
+                join(dir, 'out'),
+                join(dir, 'schema.ts'),
+            ],
+            { stdio: 'inherit' },
+        );
+        expect(readFileSync(join(dir, 'out/schema.js'), 'utf8')).not.toContain('schema.d');
+        execFileSync(process.execPath, [
+            '-e',
+            `
+            const assert = require('node:assert/strict');
+            const { beginCell } = require('@ton/core');
+            const { encode, decode } = require(${JSON.stringify(join(dir, 'out/schema.js'))});
+            const cell = beginCell().storeUint(42, 8).endCell();
+            const value = decode(cell);
+            assert.equal(value.kind, 'Tree');
+            assert.equal(value.n, 8);
+            assert.equal(value.x, 42);
+            assert(encode(value).equals(cell));
+            assert(encode({ kind: 'Tree', n: 8, x: 7 }).equals(beginCell().storeUint(7, 8).endCell()));
+            assert.throws(() => decode(beginCell().storeUint(42, 9).endCell()));
+            assert.throws(() => encode({ kind: 'Tree', n: 9, x: 42 }));
+        `,
+        ]);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
 
 describe.each(['SnakeString', '^SnakeString'])('%s Comment', (field) => {
     const schema = `text_comment#00000000 text:${field} = Comment;`;
