@@ -252,7 +252,7 @@
     "id": "tlb-share",
     "group": "Usecase",
     "title": "TLB Share",
-    "schema": "string#_ tail:Any = SnakeString;\ntext$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
+    "schema": "text$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
     "boc": "te6ccgEBAwEAPwACAwFmAQIAMF8gdmFsdWU6dWludDggPSBFeGFtcGxlOwA6eyJraW5kIjoiRXhhbXBsZSIsInZhbHVlIjo0Mn0=",
     "kind": "Share",
     "documentation": {
@@ -269,14 +269,14 @@
   {
     "title": "Inline SnakeString",
     "group": "Usecase",
-    "schema": "string#_ tail:Any = SnakeString;\ntext_comment#00000000 text:SnakeString = Comment;",
+    "schema": "text_comment#00000000 text:SnakeString = Comment;",
     "boc": "te6cckEBAgEAmwAB/gAAAABUT04gZGF0YSBhcmUgREFHIENlbGwgQmFncyBlYWNoIENlbGwgaG9sZHMgdXAgdG8gMTAyMyBiaXRzIGFuZCA0IHJlZnMgc2VyaWFsaXplZCBieSBUTEIgYW5kIHNoYTI1NiBoYXNoZWQgdG8gdHJhbnNwYXJlbnQgYW4BAC5kIHJlcHJlc2VudGF0aW9uIGhhc2hlc0dMobI=",
     "kind": "Comment"
   },
   {
     "title": "Referenced SnakeString",
     "group": "Usecase",
-    "schema": "string#_ tail:Any = SnakeString;\ntext_comment#00000000 text:^SnakeString = Comment;",
+    "schema": "text_comment#00000000 text:^SnakeString = Comment;",
     "boc": "te6cckEBAwEAngABCAAAAAABAf5UT04gZGF0YSBhcmUgREFHIENlbGwgQmFncyBlYWNoIENlbGwgaG9sZHMgdXAgdG8gMTAyMyBiaXRzIGFuZCA0IHJlZnMgc2VyaWFsaXplZCBieSBUTEIgYW5kIHNoYTI1NiBoYXNoZWQgdG8gdHJhbnNwYXJlbnQgYW5kIHJlAgAmcHJlc2VudGF0aW9uIGhhc2hlc8YaSbY=",
     "kind": "Comment"
   },

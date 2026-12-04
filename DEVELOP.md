@@ -105,6 +105,12 @@ gh workflow run tlbc-wasm.yml -f source_ref=refs/pull/2593/head
 
 The release contains an npm archive for `@ilyar/tlbc-wasm`, a standalone WASM archive, matching sources and `SHA256SUMS`, existing releases are not overwritten
 
+`package.json` pins the npm archive URL, Bun locks its integrity and the install script copies its compiler files to `public/tlbc`
+
+To update the compiler, publish a new source revision, change the dependency URL, run `bun install` and `bun qa`
+
+`SnakeString` is builtin in this compiler, sample schemas do not need a replacement constructor
+
 ### Playground
 
 ```bash

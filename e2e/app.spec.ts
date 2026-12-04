@@ -708,6 +708,17 @@ test('generates C++ files and reports tlbc errors', async ({ page }) => {
     await expect(page.locator('#copy-types')).toBeDisabled();
 });
 
+test('exports Share to C++ with builtin SnakeString', async ({ page }) => {
+    await page.goto('./#tlb-share');
+    await expect(page.locator('#schema')).not.toContainText('string#_');
+    await page.locator('#type-panel summary').click();
+    await page.locator('#type-format').selectOption('cpp');
+    await page.locator('#export-tabs').getByRole('tab', { name: 'schema-auto.cpp', exact: true }).click();
+    await expect(page.locator('#type-output')).toContainText('t_SnakeString');
+    await expect(page.locator('#type-error')).toBeEmpty();
+    await expect(page.locator('#copy-types')).toBeEnabled();
+});
+
 test('keeps the original ABI across tabs and shares it with the cell', async ({ page }) => {
     await page.goto('./#tolk-abi-counter');
     const formats = page.locator('#schema-tabs');

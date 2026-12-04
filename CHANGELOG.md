@@ -11,6 +11,7 @@
 - Load sample schemas with prepared cells and documentation links
 - Inspect cell bits, references, depth and hashes as copyable Fift
 - Export JSON Schema, TypeScript, Tolk, legacy FunC, Python, Go, Kotlin, Swift and C++
+- Generate C++ with a pinned WASM compiler that supports builtin `SnakeString`
 - Copy schema text, JSON, generated types and Fift output
 - Share schemas with BoC or data editor contents, including unfinished input
 - Inspect the same Share schema through TLB and Tolk ABI examples

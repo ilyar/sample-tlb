@@ -7,7 +7,7 @@
   "type": "module",
   "prettier": "@ton/toolchain/prettier",
   "scripts": {
-    "postinstall": "node script/install-tlbc.mjs v2026.11 && node script/install-hooks.mjs",
+    "postinstall": "node script/install-tlbc.mjs && node script/install-hooks.mjs",
     "gen:type": "node script/type-by-schema.mjs src/share/tlb/share.tlb",
     "lint": "bun run lint:samples && eslint . --max-warnings 0",
     "lint:samples": "ajv validate --spec=draft2020 --strict=true -s data/schema.json -d data/samples.json",
@@ -33,6 +33,7 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
+    "@ilyar/tlbc-wasm": "https://github.com/ilyar/tlb/releases/download/tlbc-e05ed9eb8681d3b008b128d0feae8e2594df382d/ilyar-tlbc-wasm-0.0.0-preview+e05ed9e.tgz",
     "@lezer/generator": "^1.8.1",
     "@lezer/highlight": "^1.2.5",
     "@lezer/lr": "^1.4.13",

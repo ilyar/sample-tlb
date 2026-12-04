@@ -45,12 +45,11 @@ async function compile(schema) {
 }
 
 for (const schema of [
+    '_ text:SnakeString = Message;',
     '_ text:^SnakeString = Message;',
-    readFileSync(new URL('../src/share/tlb/share.tlb', import.meta.url), 'utf8').replace(
-        'string#_ tail:Any = SnakeString;\n',
-        '',
-    ),
+    readFileSync(new URL('../src/share/tlb/share.tlb', import.meta.url), 'utf8'),
 ]) {
+    assert.doesNotMatch(schema, /string#_ tail:Any = SnakeString/);
     const result = await compile(schema);
     assert.equal(result.status, 0, result.diagnostics.join('\n'));
     assert.match(result.files, /t_SnakeString/);
