@@ -1,5 +1,13 @@
 [
   {
+    "id": "counter",
+    "title": "Counter",
+    "schema": "_ value:uint8 = Counter;",
+    "boc": "te6cckEBAQEAAwAAAio1wYMK",
+    "kind": "Counter",
+    "abiSample": "tolk-abi-counter"
+  },
+  {
     "title": "Message",
     "group": "Syntax and semantics",
     "schema": "message#_ len:(## 7) { len <= 127 } text:(bits (len * 8)) = Message;",
@@ -247,8 +255,16 @@
     "schema": "string#_ tail:Any = SnakeString;\ntext$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
     "boc": "te6ccgEBAwEAPwACAwFmAQIAMF8gdmFsdWU6dWludDggPSBFeGFtcGxlOwA6eyJraW5kIjoiRXhhbXBsZSIsInZhbHVlIjo0Mn0=",
     "kind": "Share",
-    "documentation": "https://github.com/ilyar/tlb/blob/main/src/share/share.ts",
-    "documentationTitle": "View the TLB Share implementation on GitHub"
+    "documentation": {
+      "tlb": {
+        "url": "https://github.com/ilyar/tlb/blob/main/src/share/tlb/share.ts",
+        "title": "View the TLB Share implementation on GitHub"
+      },
+      "tolk": {
+        "url": "https://github.com/ilyar/tlb/blob/main/src/share/tolk/share.ts",
+        "title": "View the Tolk ABI Share implementation on GitHub"
+      }
+    }
   },
   {
     "title": "Inline SnakeString",
@@ -270,7 +286,7 @@
     "title": "Tolk ABI counter",
     "schema": {
       "abi_schema_version": "1.0",
-      "contract_name": "",
+      "contract_name": "Counter",
       "unique_types": [
         {
           "kind": "void"
@@ -334,7 +350,9 @@
           ]
         }
       ],
-      "storage": {},
+      "storage": {
+        "storage_ty_idx": 12
+      },
       "incoming_messages": [],
       "incoming_external": [],
       "outgoing_messages": [],

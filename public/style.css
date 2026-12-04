@@ -152,11 +152,13 @@ select:hover {
 #root-control,
 #root-arguments,
 #share-status,
-.field-error {
+.field-error,
+.field-notice {
     font-size: 13px;
 }
 #share-status:empty,
-.field-error:empty {
+.field-error:empty,
+.field-notice:empty {
     margin: -4.5px 0;
     height: 0;
 }
@@ -166,11 +168,15 @@ select:hover {
 #root-arguments input {
     width: 7ch;
 }
-.field-error {
+.field-error,
+.field-notice {
     color: var(--error);
     text-align: left;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+.field-notice {
+    color: var(--muted);
 }
 #share-status:not(:empty, .field-error) {
     color: var(--focus);
@@ -330,6 +336,16 @@ select:hover {
     margin: 0;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
+}
+.app-versions a {
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.app-versions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 @media (max-width: 1100px) {
     #app {
@@ -564,7 +580,8 @@ details[open] > .panel-summary .when-closed {
     white-space: nowrap;
 }
 #share-status:empty,
-.field-error:empty {
+.field-error:empty,
+.field-notice:empty {
     display: none;
 }
 #share-feedback {

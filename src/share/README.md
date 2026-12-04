@@ -1,0 +1,13 @@
+# Share: one schema, two codecs
+
+This example stores a schema and either a BoC or Data in one Share cell
+
+- `tlb/share.tlb` and `tlb/share.ts` use `@ton-community/tlb-runtime`, this implementation also reads and writes playground links
+- `tolk/share.abi.json` describes the same wire layout, `tolk/share.ts` encodes and decodes that fixed ABI through `@ton/tolk-abi-to-typescript`
+- `tolk/share.test.ts` checks that both implementations produce the same cell hash for every payload branch
+
+Open the TLB Share sample and switch to Tolk ABI to load its ABI document, the cell hash stays the same
+
+The ABI document describes the example directly, it is not generated from TLB
+
+General editor codecs and JSON conversion belong outside this directory

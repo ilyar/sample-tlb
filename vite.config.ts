@@ -11,6 +11,10 @@ const runtimeVersion: string = JSON.parse(
     readFileSync(require.resolve('@ton-community/tlb-runtime/package.json'), 'utf8'),
 ).version;
 
+const abiCodecVersion: string = JSON.parse(
+    readFileSync(require.resolve('@ton/tolk-abi-to-typescript/package.json'), 'utf8'),
+).version;
+
 const projectPackage = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const demoVersion: string = projectPackage.version;
 const runtimeSource: string = projectPackage.devDependencies['@ton-community/tlb-runtime'];
@@ -29,7 +33,8 @@ export default {
             transformIndexHtml(html: string) {
                 return html
                     .replaceAll('%PLAYGROUND_VERSION%', playgroundVersion)
-                    .replaceAll('%RUNTIME_VERSION%', runtimeBuildVersion);
+                    .replaceAll('%RUNTIME_VERSION%', runtimeBuildVersion)
+                    .replaceAll('%ABI_CODEC_VERSION%', abiCodecVersion);
             },
         },
         lezer(),

@@ -15,9 +15,10 @@
         "@lezer/lr": "^1.4.13",
         "@playwright/test": "^1.65.1",
         "@resvg/resvg-js": "^2.6.2",
-        "@ton-community/tlb-runtime": "https://github.com/ilyar/tlb-runtime/releases/download/pr13-1.1.0-fb92ba1/ton-community-tlb-runtime-1.1.0.tgz",
+        "@ton-community/tlb-runtime": "https://github.com/ilyar/tlb-runtime/releases/download/preview-1.2.0-77f0411/ton-community-tlb-runtime-1.2.0.tgz",
         "@ton/core": "^0.63.1",
         "@ton/crypto": "^3.3.0",
+        "@ton/tolk-abi-to-typescript": "^0.5.0",
         "@ton/toolchain": "the-ton-tech/toolchain#v1",
         "@types/jest": "^30.0.0",
         "@types/node": "^24.19.4",
@@ -335,13 +336,15 @@
 
     "@ton-community/tlb-parser": ["@ton-community/tlb-parser@0.1.5", "", { "dependencies": { "ohm-js": "^16.6.0" }, "bin": { "tlb-parser": "dist/cli.js" } }, "sha512-gHCy+5h8UwVQ2gCEd0LfS6cAisZtsbX4BXlq71JYUxHstPT6yTlB0Nv5UTOx0b5ua+pSpwsRqY6TE3II/VH6Sw=="],
 
-    "@ton-community/tlb-runtime": ["@ton-community/tlb-runtime@https://github.com/ilyar/tlb-runtime/releases/download/pr13-1.1.0-fb92ba1/ton-community-tlb-runtime-1.1.0.tgz", { "dependencies": { "@ton-community/tlb-codegen": "2.0.0-beta.3", "@ton-community/tlb-parser": "^0.1.5", "@ton/crypto": "^3.3.0", "tlb-parser-v2": "npm:@ton-community/tlb-parser@^0.2.2" }, "peerDependencies": { "@ton/core": "^0.60.1 || ^0.61.0 || ^0.63.0" } }, "sha512-goubp/BTWYL3LLnGFpKSAh5ONx1aOlz+RvyKo8wPe+hELpvIqxYviXWg5wwplg6hZYOHeSLYfuAQeFTIo7yw2g=="],
+    "@ton-community/tlb-runtime": ["@ton-community/tlb-runtime@https://github.com/ilyar/tlb-runtime/releases/download/preview-1.2.0-77f0411/ton-community-tlb-runtime-1.2.0.tgz", { "dependencies": { "@ton-community/tlb-codegen": "2.0.0-beta.3", "@ton-community/tlb-parser": "^0.1.5", "@ton/crypto": "^3.3.0", "tlb-parser-v2": "npm:@ton-community/tlb-parser@^0.2.2" }, "peerDependencies": { "@ton/core": "^0.60.1 || ^0.61.0 || ^0.63.0" } }, "sha512-I/jmorMUVFDQC0IUrSMdfiYkZqpMCsuyNRbSeKMIX6BwNPVmPMxtmZi79nl7tgdhY+cGZAzemKorS5HWFo5P2g=="],
 
     "@ton/core": ["@ton/core@0.63.1", "", {}, "sha512-hDWMjlKzc18W2E4OeV3hUP8ohRJNHPD4Wd1+AQJj8zshZyCRT0usrvnExgbNUTo/vntDqCGMzgYWbXxyaA+L4g=="],
 
     "@ton/crypto": ["@ton/crypto@3.3.0", "", { "dependencies": { "@ton/crypto-primitives": "2.1.0", "jssha": "3.2.0", "tweetnacl": "1.0.3" } }, "sha512-/A6CYGgA/H36OZ9BbTaGerKtzWp50rg67ZCH2oIjV1NcrBaCK9Z343M+CxedvM7Haf3f/Ee9EhxyeTp0GKMUpA=="],
 
     "@ton/crypto-primitives": ["@ton/crypto-primitives@2.1.0", "", { "dependencies": { "jssha": "3.2.0" } }, "sha512-PQesoyPgqyI6vzYtCXw4/ZzevePc4VGcJtFwf08v10OevVJHVfW238KBdpj1kEDQkxWLeuNHEpTECNFKnP6tow=="],
+
+    "@ton/tolk-abi-to-typescript": ["@ton/tolk-abi-to-typescript@0.5.0", "", { "bin": { "tolk-abi-to-typescript": "dist/cli.js" } }, "sha512-/eS8bwMoGBT+S3KJrB/5DXJatoixLKGxe9BQEqzb3TJXnAOPNWyuGvS/WEz6Y8D3cR8XFJjTCvaE5aNwzstoww=="],
 
     "@ton/toolchain": ["@ton/toolchain@https://codeload.github.com/the-ton-tech/toolchain/tar.gz/17345d74225d1afa01a21981e16dd3dfd8b72d2b", { "dependencies": { "@eslint/js": "^9.39.4", "@typescript-eslint/eslint-plugin": "^8.60.0", "@typescript-eslint/parser": "^8.60.0", "eslint": "^9.39.4", "eslint-plugin-import": "^2.32.0", "eslint-plugin-jest": "^28.14.0", "eslint-plugin-prettier": "^5.5.5", "globals": "^17.6.0", "prettier": "^3.8.3" } }],
 

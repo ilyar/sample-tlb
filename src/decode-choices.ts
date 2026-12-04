@@ -1,13 +1,9 @@
 import { Cell } from '@ton/core';
 import { Result, TLBConstructor, TLBRuntime, TypedCell } from '@ton-community/tlb-runtime';
 
-export interface DecodeChoice {
-    label: string;
-    root: string;
-    args: (number | string)[];
-    resolvedArgs?: number[];
-    value?: TypedCell;
-}
+import type { DecodeChoice as Choice } from './processor-types';
+
+export type DecodeChoice = Choice<TypedCell>;
 
 // Keep expressions such as (n + 2) together. Leading ~ marks an output parameter.
 function inputArgs(c: TLBConstructor): (string | number)[] {
@@ -34,29 +30,17 @@ function inputArgs(c: TLBConstructor): (string | number)[] {
 }
 
 export function withArguments(runtime: TLBRuntime, cell: Cell, choice: DecodeChoice, args: number[]) {
-    const decoded = runtime.decodeCell(cell, { rootType: choice.root, args });
+    const decoded = runtime.decodeCell(cell, { rootType: choice.root, args, exact: true });
     if (!runtime.encodeCell(decoded).equals(cell)) {
         throw new Error('The arguments do not match this cell');
     }
     return decoded;
 }
 
-// A referenced type can consume a prefix even when its parent consumes every reference.
-function leavesTrailingData(encoded: Cell, wire: Cell): boolean {
-    if (encoded.equals(wire)) return false;
-    const n = encoded.bits.length;
-    if (n > wire.bits.length || encoded.refs.length > wire.refs.length) return false;
-    if (n && !encoded.bits.equals(wire.bits.substring(0, n))) return false;
-    return (
-        n < wire.bits.length ||
-        encoded.refs.length < wire.refs.length ||
-        encoded.refs.some((ref, i) => leavesTrailingData(ref, wire.refs[i]))
-    );
-}
-
 export function decodeChoices(runtime: TLBRuntime, cell: Cell): DecodeChoice[] {
     const choices: DecodeChoice[] = [];
     const pending: DecodeChoice[] = [];
+    const taggedErrors: Error[] = [];
     for (const type of runtime.getTypes().values()) {
         const slice = cell.beginParse();
         const constructors = type.constructors.filter(
@@ -68,24 +52,13 @@ export function decodeChoices(runtime: TLBRuntime, cell: Cell): DecodeChoice[] {
         if (!constructors.length) continue;
         let plain: Result<TypedCell>;
         try {
-            plain = runtime.deserializeByTypeName(type.name, slice) as Result<TypedCell>;
+            plain = { success: true, value: runtime.decodeCell(cell, { rootType: type.name, exact: true }) };
         } catch (error) {
             plain = { success: false, error: error instanceof Error ? error : new Error('Invalid cell') };
+            if (constructors.some((c) => c.tag.bitLen > 0) && !/variable|parameter|argument/i.test(plain.error.message))
+                taggedErrors.push(plain.error);
         }
-        let complete: TypedCell | undefined;
-        if (plain.success) {
-            // Some Cell fields retain the remaining slice without advancing its cursor.
-            try {
-                const encoded = runtime.encodeCell(plain.value);
-                if (
-                    encoded.equals(cell) ||
-                    (!slice.remainingBits && !slice.remainingRefs && !leavesTrailingData(encoded, cell))
-                )
-                    complete = plain.value;
-            } catch {
-                /* A partial match cannot be used as a root. */
-            }
-        }
+        const complete = plain.success ? plain.value : undefined;
         for (const c of constructors) {
             if (c.parameters.some((p) => p.variable.type === 'Type')) continue;
             const args = inputArgs(c);
@@ -138,5 +111,6 @@ export function decodeChoices(runtime: TLBRuntime, cell: Cell): DecodeChoice[] {
             choices.push(choice);
         }
     }
+    if (!choices.length && !pending.length && taggedErrors.length) throw taggedErrors[0];
     return choices.length ? choices : pending;
 }

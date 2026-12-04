@@ -5,7 +5,7 @@ module.exports = [
     { ignores: ['public/tlbc/tlbc.js', 'script/local.mjs'] },
     {
         // Keep the checked-in example identical to runtime.toTypeScript().
-        files: ['src/share/share.d.ts'],
+        files: ['src/share/tlb/share.d.ts'],
         rules: { 'prettier/prettier': 'off' },
     },
     {

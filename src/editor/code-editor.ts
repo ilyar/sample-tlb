@@ -2,6 +2,9 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
 import {
     bracketMatching,
+    codeFolding,
+    ensureSyntaxTree,
+    foldEffect,
     foldGutter,
     foldKeymap,
     HighlightStyle,
@@ -91,13 +94,28 @@ const external = Annotation.define<boolean>();
 
 export class CodeEditor {
     private readonly view: EditorView;
+    private readonly isAbi: boolean;
 
     constructor(id: 'data' | 'schema' | 'abi', change: (value: string) => void) {
+        this.isAbi = id === 'abi';
         const host = document.querySelector<HTMLElement>(`#${id}-editor`)!;
         this.view = new EditorView({
             parent: host,
             extensions: [
                 id === 'schema' ? tlb : [json(), foldGutter(), jsonValues],
+                codeFolding({
+                    placeholderDOM(view, unfold) {
+                        const element = document.createElement('span');
+                        element.className = 'cm-foldPlaceholder';
+                        element.textContent = '…';
+                        element.setAttribute('aria-label', view.state.phrase('folded code'));
+                        element.title = view.state.phrase('unfold');
+                        // Keep WebKit from starting a selection and swallowing the click.
+                        element.onmousedown = (event) => event.preventDefault();
+                        element.onclick = unfold;
+                        return element;
+                    },
+                }),
                 syntaxHighlighting(colors),
                 history(),
                 bracketMatching(),
@@ -138,5 +156,19 @@ export class CodeEditor {
             selection: { anchor: 0 },
             annotations: [external.of(true), Transaction.addToHistory.of(false)],
         });
+        if (!this.isAbi) return;
+        const state = this.view.state;
+        const tree = ensureSyntaxTree(state, state.doc.length, 100);
+        for (const property of tree?.topNode.getChild('Object')?.getChildren('Property') ?? []) {
+            const key = property.getChild('PropertyName');
+            const array = property.getChild('Array');
+            if (!key || !array || state.sliceDoc(key.from, key.to) !== '"unique_types"') continue;
+            if (array.to - array.from <= 2 || state.sliceDoc(array.to - 1, array.to) !== ']') return;
+            this.view.dispatch({
+                effects: foldEffect.of({ from: array.from + 1, to: array.to - 1 }),
+                annotations: Transaction.addToHistory.of(false),
+            });
+            return;
+        }
     }
 }

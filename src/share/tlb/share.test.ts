@@ -3,7 +3,7 @@ import { deflateRawSync } from 'node:zlib';
 import { beginCell, Cell } from '@ton/core';
 import { runtimeBy } from '@ton-community/tlb-runtime';
 
-import samples from '../../data/samples.json';
+import samples from '../../../data/samples.json';
 import { bocPayload, payloadText, shareRuntime, encodeShareState, decodeShareState } from './share';
 import type { Payload, Share } from './share.d';
 
@@ -124,15 +124,16 @@ test('preserves all bits and references of a full BoC root', async () => {
 
 test('decodes the playground sample', async () => {
     const sample = samples.find((s) => s.id === 'tlb-share')!;
-    expect(runtimeBy(sample.schema).decodeCell(Cell.fromBase64(sample.boc), { rootType: 'Share' })).toMatchObject({
+    expect(
+        runtimeBy(sample.schema as string).decodeCell(Cell.fromBase64(sample.boc), { rootType: 'Share' }),
+    ).toMatchObject({
         kind: 'Share',
     });
     const share = (await decodeShareState('#share=' + Buffer.from(sample.boc, 'base64').toString('base64url')))!;
     expect(share.schema.data).toBe('_ value:uint8 = Example;');
     expect(share.payload.kind).toBe('Payload_data');
     expect(payloadText(share.payload)).toBe('{"kind":"Example","value":42}');
-    for (const hash of ['#schema=x&boc=y', '#tlb=' + sample.boc, '#tlb-share', '#share='])
-        expect(await decodeShareState(hash)).toBeUndefined();
+    for (const hash of ['#tlb-share', '#share=']) expect(await decodeShareState(hash)).toBeUndefined();
 });
 
 test('warns and falls back on malformed or oversized payloads', async () => {

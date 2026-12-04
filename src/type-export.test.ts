@@ -8,7 +8,7 @@ import { runtimeBy } from '@ton-community/tlb-runtime';
 
 import { CellProcessor } from './cell-processor';
 import samples from '../data/samples.json';
-import shareSchema from './share/share.tlb?raw';
+import shareSchema from './share/tlb/share.tlb?raw';
 import { exportTypes } from './type-export';
 
 describe.each(['SnakeString', '^SnakeString'])('%s Comment', (field) => {
@@ -52,7 +52,7 @@ test('reads fields following a referenced string and reports bad input', () => {
 });
 
 test('exports the Share graph and discriminated branches', () => {
-    const runtime = runtimeBy(samples.find((s) => s.id === 'tlb-share')!.schema);
+    const runtime = runtimeBy(samples.find((s) => s.id === 'tlb-share')!.schema as string);
     const types = exportTypes(runtime, 'typescript', { rootType: 'Share' });
     const json = JSON.parse(exportTypes(runtime, 'json', { rootType: 'Share' }));
     expect(json.$schema).toBe('http://json-schema.org/draft-07/schema#');
@@ -81,7 +81,7 @@ test('keeps the reference Share declarations and playground preset in sync', () 
         writeFileSync(input, shareSchema);
         execFileSync(process.execPath, [join(__dirname, '../script/type-by-schema.mjs'), input]);
         expect(readFileSync(join(dir, 'share.d.ts'), 'utf8')).toBe(
-            readFileSync(join(__dirname, 'share/share.d.ts'), 'utf8'),
+            readFileSync(join(__dirname, 'share/tlb/share.d.ts'), 'utf8'),
         );
     } finally {
         rmSync(dir, { recursive: true, force: true });

@@ -1,6 +1,6 @@
 import { runtimeBy } from '@ton-community/tlb-runtime';
 
-import { readBocRoots } from '../boc';
+import { readBocRoots } from '../../boc';
 import { decodeContainer, encodeContainer } from './transport';
 import shareSchema from './share.tlb?raw';
 import type { Payload, Share } from './share.d';

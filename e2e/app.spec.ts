@@ -16,7 +16,7 @@ test('initializes the playground without browser errors and lays out all three p
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1200, height: 800 });
-    await page.goto('./#tolk-abi-counter');
+    await page.goto('./#counter');
     await expect(page.getByRole('spinbutton', { name: 'value', exact: true })).toHaveValue('42');
     await expect(page.locator('#schema-tabs [role=tab]')).toHaveCount(2);
     await expect(page.locator('.cm-editor')).toHaveCount(3);
@@ -44,9 +44,9 @@ test('initializes the playground without browser errors and lays out all three p
 });
 
 test('keeps the sample picker readable on narrow screens', async ({ page }) => {
-    await page.goto('./#tolk-abi-counter');
+    await page.goto('./#counter');
     const picker = page.getByRole('combobox', { name: 'Sample schemas' });
-    await expect(picker.locator('option:checked')).toHaveText('Tolk ABI counter');
+    await expect(picker.locator('option:checked')).toHaveText('Counter');
     for (const width of [320, 390, 841, 1024]) {
         await page.setViewportSize({ width, height: 800 });
         await expect
@@ -69,24 +69,16 @@ test.describe('UI Functionality E2E Tests', () => {
     test('opens documentation samples with their schema, source and BoC', async ({ page }) => {
         const picker = page.getByRole('combobox', { name: 'Sample schemas' });
         const source = page.locator('#sample-source');
-        await expect(picker.locator('option:checked')).toHaveText('Tolk ABI counter');
+        await expect(picker.locator('option:checked')).toHaveText('Counter');
         await picker.selectOption({ label: 'Message' });
         await expect(mainPage.schemaField).toHaveText(
             'message#_ len:(## 7) { len <= 127 } text:(bits (len * 8)) = Message;',
         );
         await page.locator('#schema-tabs').getByText('Tolk ABI').click();
-        await expect(page.locator('#abi-error')).toContainText('Message.text has a variable width of (len * 8) bits');
+        await expect(page.locator('#abi-error')).toContainText('Open the original contract ABI here');
         await expect(source).toBeHidden();
         await picker.selectOption({ label: 'Either' });
-        // CodeMirror renders only the visible part of a long ABI.
-        const abiScroller = page.locator('#abi-editor .cm-scroller');
-        await expect(async () => {
-            if (!(await page.locator('#abi').innerText()).includes('Either_right')) {
-                await abiScroller.evaluate((element) => element.scrollBy(0, element.clientHeight));
-            }
-            await expect(page.locator('#abi')).toContainText('Either_right', { timeout: 250 });
-        }).toPass({ timeout: 10000 });
-        await expect(page.locator('#abi-error')).toBeEmpty();
+        await expect(mainPage.schemaField).toContainText('Either');
         await page.locator('#schema-tabs').getByText('TLB', { exact: true }).click();
         await picker.selectOption({ label: 'Maybe' });
         await expect(mainPage.schemaField).toHaveText(/nothing\$0/);
@@ -324,7 +316,7 @@ test('reads a share envelope pasted into BoC using the documented schema', async
     await expect(page.locator('#data')).toContainText('"kind": "Share"');
     await expect(page.locator('#sample-source')).toHaveAttribute(
         'href',
-        'https://github.com/ilyar/tlb/blob/main/src/share/share.ts',
+        'https://github.com/ilyar/tlb/blob/main/src/share/tlb/share.ts',
     );
     await page.locator('#boc').fill(payload);
     const selector = page.locator('#root-type');
@@ -394,7 +386,7 @@ test('attributes conversion errors to the input and clears them after correction
     const boc = page.locator('#boc');
     await expect(data).toContainText('Payload_data');
     await schema.fill('foo = Foo;');
-    await expect(page.locator('#boc-error')).not.toBeEmpty();
+    await expect(page.locator('#data-error')).not.toBeEmpty();
     await expect(page.locator('#schema-error')).toBeEmpty();
     await data.fill('{"kind":"Foo"}');
     await expect(page.locator('#boc-error')).toBeEmpty();
@@ -416,7 +408,7 @@ test('attributes conversion errors to the input and clears them after correction
 });
 
 test('keeps export and schema tabs in sync with the editor theme', async ({ page }) => {
-    await page.goto('./#tolk-abi-counter');
+    await page.goto('./#counter');
     await page.locator('#type-panel > summary').click();
     const output = page.locator('#type-output');
     await expect(output.locator('.hljs-attr').first()).toBeVisible();
@@ -437,7 +429,7 @@ test('keeps export and schema tabs in sync with the editor theme', async ({ page
 });
 
 test('switches the disclosure icon when exporting types', async ({ page }) => {
-    await page.goto('./#tolk-abi-counter');
+    await page.goto('./#counter');
     const summary = page.locator('#type-panel > summary');
     const closed = summary.locator('.when-closed');
     const open = summary.locator('.when-open');
@@ -546,7 +538,7 @@ test('inspects shared references and BoCs with multiple roots', async ({ page })
     await expect(report).toContainText('dup constant cell-1 ref,');
     await expect(report).toContainText('cell-1 ref,\nb>');
     await boc.fill('b5ee9c7201010202000600010002aa0002bb');
-    await expect(page.locator('#boc-error')).toContainText('single root');
+    await expect(page.locator('#data-error')).toContainText('single root');
     await page.locator('#schema').fill('');
     await expect(report).toContainText('// 2 cells · 2 roots');
     await expect(report).toContainText('<b x{BB} s,');
@@ -569,14 +561,16 @@ test('Data links preserve the editor text and regenerate its BoC', async ({ page
     }
 });
 
-test('changes the ABI declarations when a different matching root is selected', async ({ page }) => {
+test('requests the original ABI when switching from TL-B and preserves the cell', async ({ page }) => {
     await openBoc(page, '_ x:uint1 = First; _ y:uint1 = Second;', 'te6cckEBAQEAAwAAAcCO6ba2');
+    const boc = await page.locator('#boc').inputValue();
     await page.locator('#schema-tabs').getByText('Tolk ABI').click();
-    for (const root of ['Second', 'First']) {
-        await page.locator('#root-type').selectOption({ label: root });
-        const abi = JSON.parse(await page.locator('#abi').innerText());
-        expect(abi.declarations.map((d: { name: string }) => d.name)).toEqual([root]);
-    }
+    await expect(page.locator('#abi .cm-placeholder')).toHaveText('Tolk ABI JSON');
+    await expect(page.locator('#abi-error')).toContainText('Open the original contract ABI here');
+    await expect(page.locator('#root-type')).toBeHidden();
+    await expect(page.locator('#boc')).toHaveValue(boc);
+    await page.getByRole('tab', { name: 'TLB', exact: true }).click();
+    await expect(page.locator('#data')).toContainText('"kind": "Second"');
 });
 
 test('exports the selected root independently of BoC and JSON and clears stale types', async ({ page }) => {
@@ -617,7 +611,7 @@ test('uses the same numeric root argument for decoding and both type exports', a
 });
 
 test('edits Data through the default form and copies its JSON', async ({ page }) => {
-    await page.goto('./#tolk-abi-counter');
+    await page.goto('./#counter');
     const form = page.getByRole('tabpanel', { name: 'Form', exact: true });
     const value = form.getByRole('spinbutton', { name: 'value' });
     await expect(value).toHaveValue('42');
@@ -714,26 +708,30 @@ test('generates C++ files and reports tlbc errors', async ({ page }) => {
     await expect(page.locator('#copy-types')).toBeDisabled();
 });
 
-test('keeps the selected schema format across samples and synchronizes edits', async ({ page }) => {
+test('keeps the original ABI across tabs and shares it with the cell', async ({ page }) => {
     await page.goto('./#tolk-abi-counter');
     const formats = page.locator('#schema-tabs');
+    await expect(page.getByRole('textbox', { name: 'value', exact: true })).toHaveValue('42');
+    const abi = await page.locator('#abi').innerText();
+    const boc = await page.locator('#boc').inputValue();
+    await formats.getByText('TLB', { exact: true }).click();
     await expect(page.locator('#schema')).toContainText('Counter');
     await formats.getByText('Tolk ABI').click();
-    await expect(page.locator('#abi')).toContainText('abi_schema_version');
-    await page.locator('#docs-sample').selectOption({ label: 'Comments' });
-    await expect(page.locator('#abi')).toContainText('Flag');
-    await formats.getByText('TLB', { exact: true }).click();
-    await page.locator('#schema').fill('_ value:uint8 = Edited;');
-    await formats.getByText('Tolk ABI').click();
-    const abi = JSON.parse(await page.locator('#abi').innerText());
-    await page.locator('#abi').fill(JSON.stringify(abi).replaceAll('Edited', 'FromAbi'));
-    await formats.getByText('TLB', { exact: true }).click();
-    await expect(page.locator('#schema')).toContainText('FromAbi');
+    await expect(page.locator('#abi')).toHaveText(abi, { useInnerText: true });
+    await page.locator('#share').click();
+    await expect(page).toHaveURL(/#share=/);
+    await page.reload();
+    await expect(page.locator('#abi')).toHaveText(abi, { useInnerText: true });
+    await expect(page.locator('#boc')).toHaveValue(boc);
+    await page.getByRole('tab', { name: 'JSON', exact: true }).click();
+    await page.locator('#data').fill('{"$":"Counter","value":"42"}');
+    await expect(page.locator('#data-error')).toBeEmpty();
+    await expect(page.locator('#boc')).toHaveValue(boc);
 });
 
 test('copies the visible schema, BoC, JSON, active export and inspection independently', async ({ page }) => {
     await page.goto('./#tolk-abi-counter');
-    await expect(page.getByRole('spinbutton', { name: 'value' })).toHaveValue('42');
+    await expect(page.getByRole('textbox', { name: 'value', exact: true })).toHaveValue('42');
     await page.evaluate(() =>
         Object.defineProperty(navigator, 'clipboard', {
             value: {
@@ -750,11 +748,12 @@ test('copies the visible schema, BoC, JSON, active export and inspection indepen
         await expect(button).toHaveClass(/copied/);
     };
     await page.getByRole('tab', { name: 'TLB', exact: true }).click();
+    await expect(page.locator('#schema')).toContainText('Counter');
     await copy('Copy schema', await page.locator('#schema').innerText());
     await page.getByRole('tab', { name: 'Tolk ABI', exact: true }).click();
     await copy('Copy schema', /"abi_schema_version"/);
     await copy('Copy BoC', await page.locator('#boc').inputValue());
-    await copy('Copy Data as JSON', /"value": 42/);
+    await copy('Copy Data as JSON', /"value": "42"/);
     await page.locator('#type-panel summary').click();
     await page.locator('#type-format').selectOption('typescript');
     await expect(page.locator('#type-output')).toContainText('Counter');

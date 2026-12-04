@@ -2,28 +2,12 @@ import { beginCell, BitString, Cell, Dictionary, ExternalAddress } from '@ton/co
 import { TLBRuntime, Result, unwrap, replacer, blockSchema } from '@ton-community/tlb-runtime';
 
 import { readBocRoots } from './boc';
+import { CellData, DataFormat, Focus } from './processor-types';
 import { DecodeChoice, decodeChoices, withArguments } from './decode-choices';
 
 export const defaultSchema = 'message#_ len:(## 7) { len <= 127 } text:(bits (len * 8)) = Message;';
 
 export const defaultBoc = 'te6cckEBAQEAFwAAKSioyuboQNrK5ubCzspA0txAxsrY2Whv0fw=';
-
-export enum DataFormat {
-    hex,
-    base64,
-}
-
-export enum Focus {
-    boc,
-    data,
-}
-
-export interface TLBData {
-    bocFormat: DataFormat;
-    schema: string;
-    boc: string;
-    data: string;
-}
 
 function displayValue(key: string, value: unknown): unknown {
     if (value instanceof Cell) return { $cell: value.toBoc().toString('base64') };
@@ -80,7 +64,7 @@ export class CellProcessor {
         }
     }
 
-    get state(): TLBData {
+    get state(): CellData {
         return {
             bocFormat: this.bocFormat,
             schema: this.runtime.schema,
@@ -99,7 +83,7 @@ export class CellProcessor {
         return proc;
     }
 
-    public updateSchema(newSchema: string, focus: Focus = Focus.boc): Result<TLBData> {
+    public updateSchema(newSchema: string, focus: Focus = Focus.boc): Result<CellData> {
         this.choices = [];
         this.defaultChoice = -1;
         if (!newSchema || newSchema.trim() === '') {
@@ -123,7 +107,7 @@ export class CellProcessor {
         return this.updateData(this.data);
     }
 
-    public selectChoice(index: number, args: number[] = []): Result<TLBData> {
+    public selectChoice(index: number, args: number[] = []): Result<CellData> {
         const choice = this.choices[index];
         try {
             if (!choice || !this.cell) throw new Error('Select a matching type');
@@ -135,7 +119,7 @@ export class CellProcessor {
         }
     }
 
-    public updateBoc(newBoc: string): Result<TLBData> {
+    public updateBoc(newBoc: string): Result<CellData> {
         this.choices = [];
         this.defaultChoice = -1;
         this.cell = undefined;
@@ -171,7 +155,7 @@ export class CellProcessor {
         };
     }
 
-    public updateData(newData: string): Result<TLBData> {
+    public updateData(newData: string): Result<CellData> {
         this.choices = [];
         this.defaultChoice = -1;
         this.data = newData.trim();

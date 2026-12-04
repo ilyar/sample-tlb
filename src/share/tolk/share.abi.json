@@ -1,0 +1,233 @@
+{
+  "abi_schema_version": "1.0",
+  "contract_name": "Share",
+  "unique_types": [
+    {
+      "kind": "StructRef",
+      "struct_name": "Share"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Schema"
+    },
+    {
+      "kind": "string"
+    },
+    {
+      "kind": "AliasRef",
+      "alias_name": "Payload"
+    },
+    {
+      "kind": "union",
+      "variants": [
+        {
+          "variant_ty_idx": 5,
+          "prefix_num": 0,
+          "prefix_len": 2
+        },
+        {
+          "variant_ty_idx": 6,
+          "prefix_num": 1,
+          "prefix_len": 2
+        },
+        {
+          "variant_ty_idx": 7,
+          "prefix_num": 2,
+          "prefix_len": 2
+        }
+      ]
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Payload_none"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Payload_boc"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Payload_data"
+    },
+    {
+      "kind": "AliasRef",
+      "alias_name": "Boc"
+    },
+    {
+      "kind": "union",
+      "variants": [
+        {
+          "variant_ty_idx": 10,
+          "prefix_num": 1,
+          "prefix_len": 2
+        },
+        {
+          "variant_ty_idx": 12,
+          "prefix_num": 2,
+          "prefix_len": 2
+        }
+      ]
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Boc_cell"
+    },
+    {
+      "kind": "cell"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Boc_hex"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Data"
+    }
+  ],
+  "declarations": [
+    {
+      "kind": "struct",
+      "name": "Share",
+      "ty_idx": 0,
+      "prefix": {
+        "prefix_num": 1,
+        "prefix_len": 8
+      },
+      "fields": [
+        {
+          "name": "schema",
+          "ty_idx": 1
+        },
+        {
+          "name": "payload",
+          "ty_idx": 3
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Schema",
+      "ty_idx": 1,
+      "prefix": {
+        "prefix_num": 1,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "data",
+          "ty_idx": 2
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Data",
+      "ty_idx": 13,
+      "prefix": {
+        "prefix_num": 1,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "data",
+          "ty_idx": 2
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Boc_cell",
+      "ty_idx": 10,
+      "prefix": {
+        "prefix_num": 1,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "data",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Boc_hex",
+      "ty_idx": 12,
+      "prefix": {
+        "prefix_num": 2,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "data",
+          "ty_idx": 2
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Payload_none",
+      "ty_idx": 5,
+      "prefix": {
+        "prefix_num": 0,
+        "prefix_len": 2
+      },
+      "fields": []
+    },
+    {
+      "kind": "struct",
+      "name": "Payload_boc",
+      "ty_idx": 6,
+      "prefix": {
+        "prefix_num": 1,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "value",
+          "ty_idx": 8
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Payload_data",
+      "ty_idx": 7,
+      "prefix": {
+        "prefix_num": 2,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "value",
+          "ty_idx": 13
+        }
+      ]
+    },
+    {
+      "kind": "alias",
+      "name": "Boc",
+      "ty_idx": 8,
+      "target_ty_idx": 9
+    },
+    {
+      "kind": "alias",
+      "name": "Payload",
+      "ty_idx": 3,
+      "target_ty_idx": 4
+    }
+  ],
+  "storage": {
+    "storage_ty_idx": 0
+  },
+  "incoming_messages": [],
+  "incoming_external": [],
+  "outgoing_messages": [],
+  "emitted_events": [],
+  "get_methods": [],
+  "thrown_errors": [],
+  "struct_instantiations": [],
+  "alias_instantiations": [],
+  "compiler_name": "",
+  "compiler_version": ""
+}

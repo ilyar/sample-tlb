@@ -33,8 +33,25 @@
         "minLength": 1
       },
       "documentation": {
-        "type": "string",
-        "minLength": 1
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "tlb": {
+                "$ref": "#/$defs/documentationLink"
+              },
+              "tolk": {
+                "$ref": "#/$defs/documentationLink"
+              }
+            }
+          }
+        ]
       },
       "documentationTitle": {
         "type": "string",
@@ -78,6 +95,30 @@
             }
           }
         ]
+      },
+      "abiSample": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the sample containing the original Tolk ABI for this TLB schema"
+      }
+    }
+  },
+  "$defs": {
+    "documentationLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     }
   }

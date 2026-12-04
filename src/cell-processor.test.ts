@@ -1,6 +1,8 @@
+import { beginCell } from '@ton/core';
 import { TypedCell, Failure, Success } from '@ton-community/tlb-runtime';
 
-import { defaultBoc, defaultSchema, CellProcessor, TLBData, Focus } from './cell-processor.ts';
+import { defaultBoc, defaultSchema, CellProcessor } from './cell-processor';
+import { CellData, Focus } from './processor-types';
 
 interface TestSample {
     schema: string;
@@ -28,8 +30,8 @@ describe('CellProcessor', () => {
         const proc = CellProcessor.from('_ {n:#} v:(bits n) = Bits n; _ x:uint32 = Other;');
         const encoded = proc.updateData('{"kind":"Bits","n":3,"v":{"$bits":"B_"}}');
         expect(encoded.success).toBe(true);
-        const decoded = proc.updateBoc((encoded as Success<TLBData>).value.boc);
-        expect(JSON.parse((decoded as Success<TLBData>).value.data)).toEqual({
+        const decoded = proc.updateBoc((encoded as Success<CellData>).value.boc);
+        expect(JSON.parse((decoded as Success<CellData>).value.data)).toEqual({
             kind: 'Bits',
             n: 3,
             v: { $bits: 'B_' },
@@ -41,8 +43,8 @@ describe('CellProcessor', () => {
             '_ a:uint16 = Short; _ b:uint32 = Full; _ x:^Short = Wrong; _ y:^Full = Right;',
         );
         const encoded = proc.updateData('{"kind":"Right","y":{"kind":"Full","b":42}}');
-        const decoded = proc.updateBoc((encoded as Success<TLBData>).value.boc);
-        expect(JSON.parse((decoded as Success<TLBData>).value.data).kind).toBe('Right');
+        const decoded = proc.updateBoc((encoded as Success<CellData>).value.boc);
+        expect(JSON.parse((decoded as Success<CellData>).value.data).kind).toBe('Right');
     });
 
     it('rejects a match that leaves trailing bits in the cell', () => {
@@ -59,7 +61,7 @@ describe('CellProcessor', () => {
         const currentState = proc.state;
         const actual = proc.updateSchema(defaultSchema);
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value).toEqual(currentState);
+        expect((actual as Success<CellData>).value).toEqual(currentState);
     });
 
     it('should return error for empty schema', () => {
@@ -78,8 +80,8 @@ describe('CellProcessor', () => {
         const newBoc = 'te6cckEBAQEACwAAERDcyu5AyMLow1FQ+MA=';
         const actual = proc.updateBoc(newBoc);
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value.boc).toBe(newBoc);
-        expect((actual as Success<TLBData>).value.data).toEqual(
+        expect((actual as Success<CellData>).value.boc).toBe(newBoc);
+        expect((actual as Success<CellData>).value.data).toEqual(
             JSON.stringify(
                 {
                     kind: 'Message',
@@ -97,14 +99,14 @@ describe('CellProcessor', () => {
         const actual = proc.updateBoc(defaultBoc);
 
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value).toEqual(currentState);
+        expect((actual as Success<CellData>).value).toEqual(currentState);
     });
 
     it('should handle empty boc', () => {
         const actual = proc.updateBoc('');
 
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value).toMatchObject({
+        expect((actual as Success<CellData>).value).toMatchObject({
             boc: '',
             data: '{}',
         });
@@ -114,7 +116,7 @@ describe('CellProcessor', () => {
         const actual = proc.updateBoc('   ');
 
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value).toMatchObject({
+        expect((actual as Success<CellData>).value).toMatchObject({
             boc: '',
             data: '{}',
         });
@@ -213,10 +215,18 @@ burn#595f07bc
         const proc = CellProcessor.from(sample.schema);
         let actual = proc.updateData(JSON.stringify(sample.decode.data));
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value.boc).toEqual(sample.decode.boc);
+        expect((actual as Success<CellData>).value.boc).toEqual(sample.decode.boc);
 
         actual = proc.updateBoc(sample.encode.boc);
         expect(actual.success).toBe(true);
-        expect((actual as Success<TLBData>).value.data).toEqual(JSON.stringify(sample.encode.data, null, 2));
+        expect((actual as Success<CellData>).value.data).toEqual(JSON.stringify(sample.encode.data, null, 2));
     });
+});
+test('reports a TL-B body error after the tag without retrying a permissive decode', () => {
+    const processor = new CellProcessor('message#11 value:uint64 = Message;');
+    const result = processor.updateBoc(
+        beginCell().storeUint(0x11, 8).storeUint(7, 8).endCell().toBoc().toString('base64'),
+    );
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.message).not.toContain('No type');
 });
