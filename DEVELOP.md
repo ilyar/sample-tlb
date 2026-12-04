@@ -41,13 +41,43 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173/ bun run test:e2e:chromium
 
 Use the actual dev server address if Vite selects another port
 
+## Codecs
+
+[CellProcessor](src/cell-processor.ts) handles TLB, [AbiProcessor](src/abi-processor.ts) loads dynamically for source ABI and reuses a `DynamicCtx` until the document changes
+
+The active schema tab selects the editor codec, link envelopes always use the TLB runtime
+
+The [Share example](src/share/README.md) contains only the fixed Share schema and its TLB and Tolk ABI implementations
+
+General editor processing, JSON conversion and shared editor types live outside `src/share`
+
+Both codecs share `Cell` from `@ton/core`, ABI decoding checks the remainder of the same slice with `endParse()`
+
+ABI JSON uses decimal strings for integers, hydration restores `bigint` according to `unique_types` before encoding
+
+ABI to TLB conversion loads separately for exports, conversion failures stay in the requested view
+
+The footer reads installed package versions at build time in [vite.config.ts](vite.config.ts)
+
 ## Samples and generated types
 
 Add presets to [data/samples.json](data/samples.json), following [data/schema.json](data/schema.json)
 
 Each preset requires `title`, `schema` and `boc`, the schema accepts a TLB string or a Tolk ABI 1.0 object
 
-After changing the [Share schema](src/share/share.tlb), regenerate its declarations:
+For a TLB preset with an existing ABI example, set `abiSample` to that example’s ID, the editor opens its original ABI when switching formats
+
+`documentation` accepts one URL for both formats or separate `tlb` and `tolk` entries with `url` and optional `title`, a missing format entry hides the link
+
+```json
+"documentation": {
+  "tlb": { "url": "https://github.com/ilyar/tlb/blob/main/src/share/tlb/share.ts", "title": "TLB implementation" },
+  "tolk": { "url": "https://github.com/ilyar/tlb/blob/main/src/share/tolk/share.ts", "title": "Tolk ABI implementation" }
+}
+```
+
+
+After changing the [Share schema](src/share/tlb/share.tlb), regenerate its declarations:
 
 ```bash
 bun run gen:type
