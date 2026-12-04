@@ -93,6 +93,20 @@ node script/type-by-schema.mjs path/to/schema.tlb
 
 ## Build and deploy
 
+### WASM compiler
+
+The [tlbc workflow](.github/workflows/tlbc-wasm.yml) builds TON's `tlbc` with Emscripten 4.0.17 and checks builtin `SnakeString` support before publishing
+
+The default source is [TON PR 2593](https://github.com/ton-blockchain/ton/pull/2593), each release uses the resolved full commit SHA in its tag
+
+```bash
+gh workflow run tlbc-wasm.yml -f source_ref=refs/pull/2593/head
+```
+
+The release contains an npm archive for `@ilyar/tlbc-wasm`, a standalone WASM archive, matching sources and `SHA256SUMS`, existing releases are not overwritten
+
+### Playground
+
 ```bash
 bun run build
 ```
