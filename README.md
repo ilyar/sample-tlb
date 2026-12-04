@@ -1,4 +1,6 @@
-# TLB playground: decode and encode TVM cells
+<p align="center">
+    <img src="https://raw.githubusercontent.com/ilyar/tlb/refs/heads/main/public/social/preview.svg" alt="TLB playground for decode and encode TVM cells" />
+</p>
 
 Open the [playground](https://ilyar.github.io/tlb/) and choose a sample or paste a TLB schema or Tolk ABI
 
