@@ -19,6 +19,54 @@ function roundtrip(processor: AbiProcessor, cell: Cell) {
     return JSON.parse(data);
 }
 
+test('bounds failed union hydration and resets the work limit for the next edit', () => {
+    const abi = counter();
+    let childType = 13;
+    let invalid: unknown = 'not an integer';
+    let valid: unknown = '7';
+    for (let level = 0; level < 20; level++) {
+        const variants = ['A', 'B'].map((prefix, tag) => {
+            const name = `${prefix}${level}`;
+            const index = abi.unique_types.length;
+            abi.unique_types.push({ kind: 'StructRef', struct_name: name });
+            abi.declarations.push({
+                kind: 'struct',
+                name,
+                ty_idx: index,
+                fields: [{ name: 'child', ty_idx: childType }],
+            });
+            return { variant_ty_idx: index, prefix_num: tag, prefix_len: 1, stack_type_id: index, stack_width: 1 };
+        });
+        childType = abi.unique_types.length;
+        abi.unique_types.push({ kind: 'union', variants, stack_width: 2 });
+        invalid = { $: `A${level}`, child: invalid };
+        valid = { $: `A${level}`, child: valid };
+    }
+    abi.declarations[0].fields[0].ty_idx = childType;
+    const processor = new AbiProcessor(JSON.stringify(abi));
+    const input = JSON.stringify({ $: 'Counter', value: valid });
+    expect(processor.updateData(input).success).toBe(true);
+    const before = processor.state.boc;
+    const lookup = jest.spyOn(processor.ctx.symbols, 'tyByIdx');
+    try {
+        // Also fail deterministically if the work limit ever stops propagating through unions.
+        const original = lookup.getMockImplementation()!;
+        lookup.mockImplementation((...args) => {
+            if (lookup.mock.calls.length > 50000) throw new Error('Unbounded type lookup');
+            return original.apply(processor.ctx.symbols, args);
+        });
+        const result = processor.updateData(JSON.stringify({ $: 'Counter', value: invalid }));
+        expect(result.success).toBe(false);
+        if (!result.success) expect(result.error.message).toBe('ABI value conversion exceeds 10000 steps');
+        expect(lookup.mock.calls.length).toBeLessThan(50000);
+        expect(processor.state.boc).toBe(before);
+    } finally {
+        lookup.mockRestore();
+    }
+    expect(processor.updateData(input).success).toBe(true);
+    expect(processor.state.boc).toBe(before);
+});
+
 test('preserves uint64 decimal strings, the $ discriminator and a physical kind field', async () => {
     const abi = counter();
     abi.unique_types[13].n = 64;

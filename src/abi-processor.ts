@@ -12,6 +12,8 @@ import type { JSONSchemaObject, Result } from '@ton-community/tlb-runtime';
 import { DataFormat, type CellData, type DecodeChoice } from './processor-types';
 import { readBocRoots } from './boc';
 
+class HydrationLimitError extends Error {}
+
 function object(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected an object');
     return value as Record<string, unknown>;
@@ -140,10 +142,11 @@ export class AbiProcessor {
         });
     }
 
-    private hydrate(index: number, value: unknown, depth = 0): unknown {
+    private hydrate(index: number, value: unknown, budget: { remaining: number }, depth = 0): unknown {
+        if (--budget.remaining < 0) throw new HydrationLimitError('ABI value conversion exceeds 10000 steps');
         if (depth > 256) throw new Error('ABI value nesting exceeds 256 levels');
         const ty = this.ctx.symbols.tyByIdx(index);
-        const next = (i: number, v: unknown) => this.hydrate(i, v, depth + 1);
+        const next = (i: number, v: unknown) => this.hydrate(i, v, budget, depth + 1);
         switch (ty.kind) {
             case 'int':
             case 'intN':
@@ -214,7 +217,8 @@ export class AbiProcessor {
                             const candidate = wrapped ? { ...obj, value: converted } : converted;
                             packToBuilderDynamic(this.ctx, index, candidate, beginCell());
                             return candidate;
-                        } catch {
+                        } catch (error) {
+                            if (error instanceof HydrationLimitError) throw error;
                             /* Try the next declared representation. */
                         }
                     }
@@ -244,7 +248,8 @@ export class AbiProcessor {
             }
             if (this.selectedType === undefined) throw new Error('Select an ABI root type before encoding');
             const builder = beginCell();
-            packToBuilderDynamic(this.ctx, this.selectedType, this.hydrate(this.selectedType, parsed), builder);
+            const value = this.hydrate(this.selectedType, parsed, { remaining: 10000 });
+            packToBuilderDynamic(this.ctx, this.selectedType, value, builder);
             this.cell = builder.endCell();
             const decoded = this.updateBoc(this.cell.toBoc().toString('base64'));
             this.data = data;
