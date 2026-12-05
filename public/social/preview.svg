@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1808" height="898" viewBox="0 0 1200 596">
   <title>TLB Runtime</title>
   <desc>
-    The Tolk ABI counter example exports a TLB schema and decodes a TON cell to a Counter with value 42
+    Convert Tolk ABI to TLB with abiToTLB, then decode a TVM cell with the TLB runtime
   </desc>
   <path fill="#faf9f6" d="M0 0h1200v596H0z"/>
   <path d="M1 15.898h15v-7H1Zm0 0" style="stroke:none;fill-rule:evenodd;fill:#f4af3d;fill-opacity:1" transform="matrix(4 0 0 4 68 50)"/>
@@ -10,14 +10,14 @@
   <path d="M4.102 14.898v-4.097H2.8v-.903h3.5v.801H5v4.102h-.898Zm2.796 0v-5h.903V14H10v.8H6.898Zm3.704-5H13.1c.2 0 .297.102.5.204.098.097.2.199.297.398.102.3.102.5.102.7 0 .198-.102.402-.2.6-.1.2-.3.302-.402.4.301.1.5.198.602.5.102.198.2.5.2.698 0 .204 0 .403-.098.704-.102.199-.204.398-.403.5-.199.097-.398.199-.597.199H10.5V9.898Zm.898.903v1.097h1.199c.2 0 .301-.097.403-.199.097-.097.097-.199.097-.398 0-.2 0-.301-.097-.403-.102-.097-.204-.199-.301-.199H11.5Zm0 1.898V14h1.398c.102 0 .204-.102.301-.2.102-.1.102-.198.102-.402 0-.199 0-.296-.102-.398-.097-.102-.199-.2-.3-.2-.098 0-.399-.1-.797-.1Zm0 0" style="stroke:none;fill-rule:nonzero;fill:#2b2a29;fill-opacity:1" transform="matrix(4 0 0 4 68 50)"/>
   <g fill="#282b2c" font-family="DejaVu Sans">
     <text x="155" y="114" font-size="73" font-weight="700" letter-spacing="-3">TLB Runtime</text>
-    <text x="72" y="182" font-size="37">Decode TON cells with TLB or Tolk ABI</text>
+    <text x="72" y="182" font-size="37">Decode and encode TVM cells</text>
   </g>
   <rect width="1060" height="292" x="70" y="224" fill="#fff" stroke="#d4d7d2" stroke-width="2" rx="15"/>
   <path stroke="#d4d7d2" stroke-width="2" d="M104 370h992"/>
   <g font-family="DejaVu Sans Mono, monospace">
     <g fill="#596369" font-size="27">
-      <text x="104" y="280">runtimeBy(<tspan fill="#096aaa">abi</tspan>).toTLB()</text>
-      <text x="104" y="425">runtimeBy(<tspan fill="#096aaa">abi</tspan>).decodeCell(<tspan fill="#096aaa">boc</tspan>)</text>
+      <text x="104" y="280">const <tspan fill="#096aaa">tlb</tspan> = abiToTLB(<tspan fill="#096aaa">abi</tspan>)</text>
+      <text x="104" y="425">runtimeBy(<tspan fill="#096aaa">tlb</tspan>).decodeCell(<tspan fill="#096aaa">boc</tspan>)</text>
     </g>
     <g fill="#282b2c" font-size="39">
       <text x="104" y="336">_#_ <tspan fill="#096aaa">value</tspan>:<tspan fill="#5145a1">uint8</tspan> = <tspan fill="#5145a1">Counter</tspan>;</text>
