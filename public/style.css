@@ -614,6 +614,8 @@ details[open] > .panel-summary .when-closed {
     gap: 4px;
 }
 #data-form {
+    display: flex;
+    flex-direction: column;
     overflow: auto;
     padding: 10px;
     max-height: 80vh;
@@ -651,7 +653,16 @@ details[open] > .panel-summary .when-closed {
     border: 1px solid var(--line);
     border-radius: 4px;
 }
-#data-form textarea { resize: vertical; }
+#data-form :is(fieldset, label):has(textarea) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+}
+#data-form textarea {
+    flex: 1 0 auto;
+    min-height: 5rem;
+    resize: vertical;
+}
 #data-form:has(:invalid), .data-field:has(#data[aria-invalid=true]) #data-form { border-color: var(--error); }
 .data-field > .label-row {
     container-type: inline-size;

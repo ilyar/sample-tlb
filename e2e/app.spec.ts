@@ -610,6 +610,31 @@ test('uses the same numeric root argument for decoding and both type exports', a
     await expect(page.locator('#type-output')).toHaveText(/export type Tree_1_1 =/);
 });
 
+test('fills available form height with a SnakeString textarea', async ({ page }) => {
+    await page.goto('./#inline-snakestring');
+    const form = page.locator('#data-form');
+    const input = form.getByRole('textbox', { name: 'text', exact: true });
+    for (const viewport of [
+        { width: 1440, height: 900 },
+        { width: 1440, height: 650 },
+        { width: 600, height: 900 },
+    ]) {
+        await page.setViewportSize(viewport);
+        await expect(input).toBeVisible();
+        await expect
+            .poll(async () => {
+                const outer = (await form.boundingBox())!;
+                const inner = (await input.boundingBox())!;
+                return outer.y + outer.height - inner.y - inner.height;
+            })
+            .toBeLessThan(35);
+        const outer = (await form.boundingBox())!;
+        const inner = (await input.boundingBox())!;
+        expect(inner.height).toBeGreaterThan(80);
+        expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
+    }
+});
+
 test('edits Data through the default form and copies its JSON', async ({ page }) => {
     await page.goto('./#counter');
     const form = page.getByRole('tabpanel', { name: 'Form', exact: true });
