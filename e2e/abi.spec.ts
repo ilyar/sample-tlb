@@ -43,7 +43,7 @@ test('loads the ABI codec only when opening ABI and displays installed versions'
         'href',
         'https://npmjs.com/package/@ton/tolk-abi-to-typescript',
     );
-    await expect(page.locator('#runtime-version')).toHaveText('1.2.0+77f0411');
+    await expect(page.locator('#runtime-version')).toHaveText('1.2.0+df6d64f');
     await expect(page.locator('.app-versions a').filter({ hasText: '@ton-community/tlb-runtime' })).toHaveAttribute(
         'href',
         'https://www.npmjs.com/package/@ton-community/tlb-runtime',
