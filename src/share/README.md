@@ -8,7 +8,7 @@ All three Share buttons use the active schema format and prefer BoC, failed enco
 
 Only `#share=` envelopes are supported, legacy `#tlb=` and `#schema=…&boc=…` links are no longer read
 
-- `tlb/share.tlb` and `tlb/share.ts` use `@ton-community/tlb-runtime`, this implementation also reads and writes playground links
+- `tlb/share.tlb` and `tlb/share.ts` use `@ton-community/tlb-runtime`
 - `tolk/share.abi.json` describes the same wire layout, `tolk/share.ts` encodes and decodes that fixed ABI through `@ton/tolk-abi-to-typescript`
 - `tolk/share.test.ts` checks that both implementations produce the same cell hash for every payload branch
 
@@ -17,3 +17,9 @@ Open the TLB Share sample and switch to Tolk ABI to load its ABI document, the c
 The ABI document describes the example directly, it is not generated from TLB
 
 General editor codecs and JSON conversion belong outside this directory
+
+Both codecs expose `encodeShareCell(value): Cell` and `decodeShareCell(cell): Share`, reject trailing root bits and references, and pass errors to the caller
+
+Each codec keeps its native discriminator: `kind` for TLB and `$` for Tolk ABI
+
+Playground link handling lives in `links.ts`, compression and base64url transport in `transport.ts`

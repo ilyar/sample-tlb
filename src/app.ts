@@ -11,9 +11,8 @@ import { Focus, type CellData } from './processor-types';
 import { CodeEditor } from './editor/code-editor';
 import { setupColumnDividers } from './column-dividers';
 import { CellInspector } from './cell-inspector';
-import { bocPayload, encodeShareState, payloadText } from './share/tlb/share';
+import { bocPayload, decodeShareState, encodeShareState, payloadText } from './share/links';
 import shareSchema from './share/tlb/share.tlb?raw';
-import { decodeShareState } from './share/tlb/share';
 import { withExportHeader } from './export-header';
 
 interface Sample {
