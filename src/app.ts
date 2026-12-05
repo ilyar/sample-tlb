@@ -13,7 +13,7 @@ import { setupColumnDividers } from './column-dividers';
 import { CellInspector } from './cell-inspector';
 import { bocPayload, encodeShareState, payloadText } from './share/tlb/share';
 import shareSchema from './share/tlb/share.tlb?raw';
-import { decodeLinkState } from './share-links';
+import { decodeShareState } from './share/tlb/share';
 import { withExportHeader } from './export-header';
 
 interface Sample {
@@ -119,7 +119,6 @@ export class App {
         this.inspector.update(this.bocField.value);
     });
     private schemaTab = 'TLB';
-    private schemaSource = '';
     private abiProcessor?: AbiProcessor;
 
     private async selectSchemaTab(name: string) {
@@ -187,7 +186,6 @@ export class App {
         const revision = ++this.schemaRevision;
         this.schemaReady = false;
         this.schemaUnsupported = false;
-        this.schemaSource = source;
         for (const field of ['schema', 'abi', 'boc', 'data']) this.hideFieldError(field);
         try {
             let processor: CellProcessor | AbiProcessor;
@@ -437,7 +435,7 @@ export class App {
         const revision = ++this.fragmentRevision;
         this.clearShareFeedback();
         const fragment = window.location.hash.slice(1);
-        const shared = await decodeLinkState(fragment);
+        const shared = await decodeShareState(fragment);
         if (revision !== this.fragmentRevision || window.location.hash.slice(1) !== fragment) return;
         const index = samples.findIndex((entry) => sampleId(entry) === (fragment || 'counter'));
         const sample = samples[index];
@@ -449,7 +447,7 @@ export class App {
         this.samplePicker.value = sample ? String(index) : '';
         this.typeOptions = {};
         this.focus = Focus.boc;
-        const abi = schema.trimStart().startsWith('{');
+        const abi = shared ? shared.schema.kind === 'Schema_abi' : schema.trimStart().startsWith('{');
         this.schemaField.value = abi ? '' : schema;
         this.abiField.value = abi ? schema : '';
         this.abiProcessor = undefined;
@@ -492,20 +490,24 @@ export class App {
         }
     }
 
-    private async share(mode: 'boc' | 'data') {
+    private async share(mode: 'schema' | 'boc' | 'data') {
         this.clearShareFeedback();
         const revision = ++this.fragmentRevision;
         const status = document.querySelector<HTMLElement>('#share-status')!;
-        const section = document.querySelector(mode === 'boc' ? '.boc-field' : '.data-field')!;
+        const button = document.querySelector<HTMLButtonElement>(mode === 'boc' ? '#share' : '#share-' + mode)!;
         const url = new URL(window.location.href);
         url.search = '';
         const link = encodeShareState({
             kind: 'Share',
-            schema: { kind: 'Schema', data: this.schemaSource },
+            schema: {
+                kind: this.schemaTab === 'Tolk ABI' ? 'Schema_abi' : 'Schema_tlb',
+                data: this.schemaTab === 'Tolk ABI' ? this.abiField.value : this.schemaField.value,
+            },
             payload:
-                mode === 'boc'
-                    ? bocPayload(this.bocField.value)
-                    : { kind: 'Payload_data', value: { kind: 'Data', data: this.dataField.value } },
+                (this.focus === Focus.data || !!this.dataField.value.trim()) &&
+                (!this.schemaReady || !this.bocField.value.trim())
+                    ? { kind: 'Payload_data', value: { kind: 'Data', data: this.dataField.value } }
+                    : bocPayload(this.bocField.value),
         }).then((encoded) => {
             url.hash = encoded;
             if (revision === this.fragmentRevision) window.history.replaceState(null, '', url);
@@ -537,11 +539,7 @@ export class App {
                 field.hidden = false;
                 field.select();
             }
-            if (copied)
-                this.showCopied(
-                    section.querySelector(mode === 'boc' ? '#share' : '#share-data')!,
-                    'Link copied to clipboard',
-                );
+            if (copied) this.showCopied(button, 'Link copied to clipboard');
             status.classList.remove('field-error');
             status.textContent = copied ? '' : 'Copy this link';
             if (href.length > 4000) status.textContent += ' · This link exceeds 4,000 characters.';
@@ -584,7 +582,9 @@ export class App {
 
     private setupEventListeners() {
         const template = document.querySelector<HTMLTemplateElement>('#copied-label')!;
-        for (const button of document.querySelectorAll<HTMLButtonElement>('#share, #share-data, .icon-copy')) {
+        for (const button of document.querySelectorAll<HTMLButtonElement>(
+            '#share, #share-data, #share-schema, .icon-copy',
+        )) {
             button.classList.add('copy-action');
             if (button.classList.contains('icon-copy')) {
                 const icon = document.querySelector<HTMLTemplateElement>('#copy-icon')!;
@@ -640,6 +640,7 @@ export class App {
                 this.typeError.textContent = 'Copy the selected text.';
             }
         });
+        document.querySelector('#share-schema')!.addEventListener('click', () => this.share('schema'));
         document.querySelector('#share')!.addEventListener('click', () => this.share('boc'));
         document.querySelector('#share-data')!.addEventListener('click', () => this.share('data'));
         this.rootSelect.addEventListener('change', () => {

@@ -1,6 +1,12 @@
 # Share: one schema, two codecs
 
-This example stores a schema and either a BoC or Data in one Share cell
+This example stores a TLB or Tolk ABI schema and either a BoC or Data in one Share cell
+
+`Schema_tlb` uses tag `01`, `Schema_abi` uses tag `10`, the schema text is preserved as a referenced SnakeString
+
+All three Share buttons use the active schema format and prefer BoC, failed encoding preserves the Data editor text instead
+
+Only `#share=` envelopes are supported, legacy `#tlb=` and `#schema=…&boc=…` links are no longer read
 
 - `tlb/share.tlb` and `tlb/share.ts` use `@ton-community/tlb-runtime`, this implementation also reads and writes playground links
 - `tolk/share.abi.json` describes the same wire layout, `tolk/share.ts` encodes and decodes that fixed ABI through `@ton/tolk-abi-to-typescript`

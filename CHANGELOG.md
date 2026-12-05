@@ -14,7 +14,6 @@
 - Export TLB types as `schema.d.ts` and typed encode/decode functions as `schema.ts`
 - Generate C++ with a pinned WASM compiler that supports builtin `SnakeString`
 - Copy schema text, JSON, generated types and Fift output
-- Share schemas with BoC or data editor contents, including unfinished input
+- Share explicitly tagged TLB or Tolk ABI schemas, with BoC or unfinished Data
 - Inspect the same Share schema through TLB and Tolk ABI examples
-- Open legacy schema and BoC links
 - Show playground and runtime versions with commit hashes and the installed ABI codec version

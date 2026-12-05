@@ -1,8 +1,11 @@
 import { randomBytes } from 'node:crypto';
+import { inflateRawSync } from 'node:zlib';
 
+import { Cell } from '@ton/core';
 import { test, expect, type Page } from '@playwright/test';
 
 import { MainPage, testData } from './app';
+import catalog from '../data/samples.json' with { type: 'json' };
 
 async function openBoc(page: Page, schema: string, boc: string) {
     await page.goto('./');
@@ -544,7 +547,7 @@ test('inspects shared references and BoCs with multiple roots', async ({ page })
     await expect(report).toContainText('<b x{BB} s,');
 });
 
-test('Data links preserve the editor text and regenerate its BoC', async ({ page }) => {
+test('Share uses BoC for valid Data and preserves unfinished Data', async ({ page }) => {
     await page.goto('./');
     const editor = page.locator('#data');
     await page.locator('#schema').fill('_ x:uint8 = Example;');
@@ -556,7 +559,8 @@ test('Data links preserve the editor text and regenerate its BoC', async ({ page
         await page.locator('#share-data').click();
         await expect(page).toHaveURL(/#share=/);
         await page.reload();
-        await expect(editor).toHaveText(data);
+        if (data.endsWith('}')) await expect(editor).toHaveText(/"x": 42/);
+        else await expect(editor).toHaveText(data);
         await expect(page.locator('#boc')).toHaveValue(boc);
     }
 });
@@ -887,13 +891,84 @@ test('aligns editors and keeps copy feedback inside each button', async ({ page 
     ).toBe(1);
     for (const id of ['share', 'share-data']) {
         await page.locator('#' + id).click();
-        await expect(page.locator('#' + id)).toHaveAccessibleName('Copied');
+        await expect(page.locator('#' + id)).toHaveClass(/copied/);
+        await expect(page.locator('#' + id + '-announcement')).toHaveText('Link copied to clipboard');
         expect(await boxes()).toEqual(before);
     }
-    await expect(page.locator('#share-data')).toHaveAccessibleName('Share');
+    await expect(page.locator('#share-data')).toHaveAccessibleName('Share schema and Data');
     const schema = page.getByRole('tab', { name: 'TLB', exact: true });
     await schema.focus();
     await schema.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Tolk ABI' })).toBeFocused();
     await expect(page.getByRole('tabpanel', { name: 'Tolk ABI' })).toBeVisible();
+});
+
+for (const format of ['TLB', 'Tolk ABI']) {
+    test(`all Share buttons preserve ${format} and choose BoC or unfinished Data`, async ({ page }) => {
+        await page.goto(format === 'TLB' ? './#counter' : './#tolk-abi-counter');
+        const source = page.locator(format === 'TLB' ? '#schema' : '#abi');
+        await expect(source).toContainText('Counter');
+        const originalView = await source.innerText();
+        const original =
+            format === 'TLB'
+                ? originalView
+                : JSON.stringify(catalog.find((sample) => sample.id === 'tolk-abi-counter')!.schema, null, 2);
+        const originalBoc = await page.locator('#boc').inputValue();
+        for (const id of ['share-schema', 'share', 'share-data']) {
+            for (const invalid of [false, true]) {
+                await page.getByRole('tab', { name: 'JSON', exact: true }).click();
+                if (invalid) await page.locator('#data').fill('{"unfinished":');
+                const button = page.locator('#' + id);
+                await expect(button.locator(':scope > svg')).toBeVisible();
+                const previousUrl = page.url();
+                await button.click();
+                await expect.poll(() => page.url()).not.toBe(previousUrl);
+                await expect(page).toHaveURL(/#share=/);
+                const encoded = new URL(page.url()).hash.slice(7);
+                const bytes = encoded.startsWith('deflate.')
+                    ? inflateRawSync(Buffer.from(encoded.slice(8), 'base64url'))
+                    : Buffer.from(encoded, 'base64url');
+                const slice = Cell.fromBoc(bytes)[0].beginParse();
+                expect(slice.loadUint(8)).toBe(1);
+                expect(slice.loadUint(2)).toBe(format === 'TLB' ? 1 : 2);
+                expect(slice.loadRef().beginParse().loadStringTail()).toBe(original);
+                expect(slice.loadUint(2)).toBe(invalid ? 2 : 1);
+                await page.reload();
+                await expect(source).toHaveText(originalView, { useInnerText: true });
+                if (invalid) {
+                    await expect(page.locator('#data')).toHaveText('{"unfinished":');
+                    await expect(page.locator('#boc')).toHaveValue('');
+                    await page.locator('#boc').fill(originalBoc);
+                } else await expect(page.locator('#boc')).toHaveValue(originalBoc);
+            }
+        }
+    });
+}
+
+test('shares the active schema tab after switching formats', async ({ page }) => {
+    await page.goto('./#tolk-abi-counter');
+    await expect(page.locator('#abi')).toContainText('Counter');
+    for (const id of ['share-schema', 'share', 'share-data']) {
+        for (const format of ['TLB', 'Tolk ABI']) {
+            await page.locator('#schema-tabs').getByRole('tab', { name: format, exact: true }).click();
+            const editor = page.locator(format === 'TLB' ? '#schema' : '#abi');
+            await expect(editor).toContainText('Counter');
+            const source =
+                format === 'TLB'
+                    ? await editor.innerText()
+                    : JSON.stringify(catalog.find((sample) => sample.id === 'tolk-abi-counter')!.schema, null, 2);
+            const previousUrl = page.url();
+            await page.locator('#' + id).click();
+            await expect.poll(() => page.url()).not.toBe(previousUrl);
+            await expect(page).toHaveURL(/#share=/);
+            const encoded = new URL(page.url()).hash.slice(7);
+            const bytes = encoded.startsWith('deflate.')
+                ? inflateRawSync(Buffer.from(encoded.slice(8), 'base64url'))
+                : Buffer.from(encoded, 'base64url');
+            const slice = Cell.fromBoc(bytes)[0].beginParse();
+            expect(slice.loadUint(8)).toBe(1);
+            expect(slice.loadUint(2)).toBe(format === 'TLB' ? 1 : 2);
+            expect(slice.loadRef().beginParse().loadStringTail()).toBe(source);
+        }
+    }
 });

@@ -7,8 +7,8 @@
       "struct_name": "Share"
     },
     {
-      "kind": "StructRef",
-      "struct_name": "Schema"
+      "kind": "AliasRef",
+      "alias_name": "Schema"
     },
     {
       "kind": "string"
@@ -82,6 +82,29 @@
     {
       "kind": "StructRef",
       "struct_name": "Data"
+    },
+    {
+      "kind": "union",
+      "variants": [
+        {
+          "variant_ty_idx": 15,
+          "prefix_num": 1,
+          "prefix_len": 2
+        },
+        {
+          "variant_ty_idx": 16,
+          "prefix_num": 2,
+          "prefix_len": 2
+        }
+      ]
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Schema_tlb"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Schema_abi"
     }
   ],
   "declarations": [
@@ -105,11 +128,32 @@
       ]
     },
     {
-      "kind": "struct",
+      "kind": "alias",
       "name": "Schema",
       "ty_idx": 1,
+      "target_ty_idx": 14
+    },
+    {
+      "kind": "struct",
+      "name": "Schema_tlb",
+      "ty_idx": 15,
       "prefix": {
         "prefix_num": 1,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "data",
+          "ty_idx": 2
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Schema_abi",
+      "ty_idx": 16,
+      "prefix": {
+        "prefix_num": 2,
         "prefix_len": 2
       },
       "fields": [

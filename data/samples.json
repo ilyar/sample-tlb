@@ -252,7 +252,7 @@
     "id": "tlb-share",
     "group": "Usecase",
     "title": "TLB Share",
-    "schema": "text$01 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
+    "schema": "tlb$01 data:^SnakeString = Schema;\nabi$10 data:^SnakeString = Schema;\njson$01 data:^SnakeString = Data;\ncell$01 data:^Cell = Boc;\nhex$10 data:^SnakeString = Boc;\nnone$00 = Payload;\nboc$01 value:Boc = Payload;\ndata$10 value:Data = Payload;\nshare_v1#01 schema:Schema payload:Payload = Share;",
     "boc": "te6ccgEBAwEAPwACAwFmAQIAMF8gdmFsdWU6dWludDggPSBFeGFtcGxlOwA6eyJraW5kIjoiRXhhbXBsZSIsInZhbHVlIjo0Mn0=",
     "kind": "Share",
     "documentation": {

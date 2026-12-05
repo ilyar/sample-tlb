@@ -14,8 +14,13 @@ export type Share = {
 
 /** Schema */
 export type Schema = {
-    /** text$01 data:^SnakeString = Schema; */
-    kind: "Schema";
+    /** tlb$01 data:^SnakeString = Schema; */
+    kind: "Schema_tlb";
+    /** ^SnakeString */
+    data: string;
+} | {
+    /** abi$10 data:^SnakeString = Schema; */
+    kind: "Schema_abi";
     /** ^SnakeString */
     data: string;
 };

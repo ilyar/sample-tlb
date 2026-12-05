@@ -1,31 +1,17 @@
-import { beginCell } from '@ton/core';
+import { decodeShareState, encodeShareState } from './share/tlb/share';
 
-import { decodeLinkState } from './share-links';
-import { payloadText } from './share/tlb/share';
+test.each(['Schema_tlb', 'Schema_abi'] as const)(
+    'preserves the explicit %s format without inspecting source text',
+    async (kind) => {
+        const state = {
+            kind: 'Share' as const,
+            schema: { kind, data: '{ unfinished schema' },
+            payload: { kind: 'Payload_none' as const },
+        };
+        expect(await decodeShareState(await encodeShareState(state))).toEqual(state);
+    },
+);
 
-test('opens legacy query links and the original #tlb byte-snake envelope', async () => {
-    const schema = '_ value:uint64 = Example;';
-    const cell = beginCell().storeUint(9007199254740993n, 64).endCell();
-    const boc = cell.toBoc().toString('base64');
-    const snake = beginCell()
-        .storeUint(Buffer.byteLength(schema) * 8, 10)
-        .storeBuffer(Buffer.from(schema))
-        .storeBit(0)
-        .endCell();
-    const envelope = beginCell()
-        .storeUint(1, 8)
-        .storeBit(0)
-        .storeRef(snake)
-        .storeUint(1, 2)
-        .storeRef(cell)
-        .storeBit(0)
-        .endCell();
-    for (const hash of [
-        '#schema=' + encodeURIComponent(schema) + '&boc=' + encodeURIComponent(boc),
-        '#tlb=' + envelope.toBoc().toString('base64url'),
-    ]) {
-        const shared = await decodeLinkState(hash);
-        expect(shared?.schema.data).toBe(schema);
-        expect(payloadText(shared!.payload)).toBe(boc);
-    }
+test.each(['#schema=x&boc=y', '#tlb=old'])('does not open legacy links: %s', async (hash) => {
+    expect(await decodeShareState(hash)).toBeUndefined();
 });

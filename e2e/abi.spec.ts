@@ -13,9 +13,15 @@ const codecVersion = JSON.parse(
 ).version;
 const tlbcVersion = JSON.parse(readFileSync(require.resolve('@ilyar/tlbc-wasm/package.json'), 'utf8')).version;
 
-function legacyLink(schema: unknown, boc: string) {
+function shareLink(schema: unknown, boc: string) {
     const source = typeof schema === 'string' ? schema : JSON.stringify(schema);
-    return './#schema=' + encodeURIComponent(source) + '&boc=' + encodeURIComponent(boc);
+    const envelope = beginCell()
+        .storeUint(1, 8)
+        .storeUint(typeof schema === 'string' ? 1 : 2, 2)
+        .storeRef(beginCell().storeStringTail(source));
+    if (boc) envelope.storeUint(1, 2).storeUint(1, 2).storeRef(Cell.fromBase64(boc));
+    else envelope.storeUint(0, 2);
+    return './#share=' + envelope.endCell().toBoc({ idx: false, crc32: false }).toString('base64url');
 }
 
 test('loads the ABI codec only when opening ABI and displays installed versions', async ({ page }) => {
@@ -71,7 +77,7 @@ test('keeps ABI decoding and JSON intact when TL-B export rejects a physical kin
     abi.declarations[0].fields!.push({ name: 'kind', ty_idx: 13 });
     const cell = beginCell().storeUint(9007199254740993n, 64).storeUint(17, 64).endCell();
     const boc = cell.toBoc().toString('base64');
-    await page.goto(legacyLink(abi, boc));
+    await page.goto(shareLink(abi, boc));
     await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     await expect(page.locator('#data')).toContainText('9007199254740993');
     const data = await page.locator('#data').innerText();
@@ -103,7 +109,7 @@ for (const present of [false, true]) {
         const owner = present ? new Address(0, Buffer.alloc(32, 7)) : null;
         const cell = beginCell().storeUint(0x1107, 16).storeAddress(owner).endCell();
         const boc = cell.toBoc().toString('base64');
-        await page.goto(legacyLink(aliasAddress, boc));
+        await page.goto(shareLink(aliasAddress, boc));
         await page.getByRole('tab', { name: 'JSON', exact: true }).click();
         await expect(page.locator('#data')).toContainText('"x": "7"');
         const data = await page.locator('#data').innerText();
@@ -114,23 +120,9 @@ for (const present of [false, true]) {
     });
 }
 
-test('opens an original #tlb link in the browser', async ({ page }) => {
-    const schema = '_ value:uint8 = Legacy;';
-    const cell = beginCell().storeUint(42, 8).endCell();
-    const snake = beginCell()
-        .storeUint(Buffer.byteLength(schema) * 8, 10)
-        .storeBuffer(Buffer.from(schema))
-        .storeBit(0)
-        .endCell();
-    const envelope = beginCell()
-        .storeUint(1, 8)
-        .storeBit(0)
-        .storeRef(snake)
-        .storeUint(1, 2)
-        .storeRef(cell)
-        .storeBit(0)
-        .endCell();
-    await page.goto('./#tlb=' + envelope.toBoc().toString('base64url'));
+test('opens a tagged TLB share link in the browser', async ({ page }) => {
+    const schema = '_ value:uint8 = Example;';
+    await page.goto(shareLink(schema, beginCell().storeUint(42, 8).endCell().toBoc().toString('base64')));
     await expect(page.getByRole('spinbutton', { name: 'value', exact: true })).toHaveValue('42');
     await expect(page.locator('#schema')).toHaveText(schema);
 });
@@ -142,7 +134,7 @@ test('selects an ABI root before encoding and switches roots using the latest ce
     abi.unique_types.push({ kind: 'StructRef', struct_name: 'Other' });
     abi.declarations.push({ kind: 'struct', name: 'Other', ty_idx: 14, fields: [{ name: 'other', ty_idx: 13 }] });
     abi.incoming_messages = [{ body_ty_idx: 14 }] as typeof abi.incoming_messages;
-    await page.goto(legacyLink(abi, ''));
+    await page.goto(shareLink(abi, ''));
     await page.getByRole('tab', { name: 'JSON', exact: true }).click();
     const root = page.locator('#root-type');
     await expect(root).toBeVisible();

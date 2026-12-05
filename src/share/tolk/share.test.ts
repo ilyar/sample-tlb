@@ -18,24 +18,28 @@ const payloads: Payload[] = [
     { $: 'Payload_data', value: { $: 'Data', data: '{"kind":"Example","value":"9007199254740993"}' } },
 ];
 
-for (const schema of ['', '_ value:uint64 = Example;', 'Схема '.repeat(400)]) {
-    test.each(payloads)(
-        `encodes payload %# with the same Share layout (schema length ${schema.length})`,
-        async (payload) => {
-            const value: Share = { $: 'Share', schema: { $: 'Schema', data: schema }, payload };
-            const tlb = tlbValue(value) as TlbShare;
-            const cell = shareRuntime.encodeCell(tlb);
-            expect(encodeShareCell(value).hash()).toEqual(cell.hash());
-            expect(encodeShareCell(decodeShareCell(cell)).hash()).toEqual(cell.hash());
-            expect(shareRuntime.decodeCell(encodeShareCell(value), { rootType: 'Share', exact: true })).toEqual(tlb);
-            const linked = await decodeShareState(await encodeShareState(tlb));
-            expect(shareRuntime.encodeCell(linked!).hash()).toEqual(cell.hash());
-        },
-    );
+for (const schemaKind of ['Schema_tlb', 'Schema_abi'] as const) {
+    for (const schema of ['', '_ value:uint64 = Example;', 'Схема '.repeat(400)]) {
+        test.each(payloads)(
+            `${schemaKind} encodes payload %# with the same Share layout (schema length ${schema.length})`,
+            async (payload) => {
+                const value: Share = { $: 'Share', schema: { $: schemaKind, data: schema }, payload };
+                const tlb = tlbValue(value) as TlbShare;
+                const cell = shareRuntime.encodeCell(tlb);
+                expect(encodeShareCell(value).hash()).toEqual(cell.hash());
+                expect(encodeShareCell(decodeShareCell(cell)).hash()).toEqual(cell.hash());
+                expect(shareRuntime.decodeCell(encodeShareCell(value), { rootType: 'Share', exact: true })).toEqual(
+                    tlb,
+                );
+                const linked = await decodeShareState(await encodeShareState(tlb));
+                expect(shareRuntime.encodeCell(linked!).hash()).toEqual(cell.hash());
+            },
+        );
+    }
 }
 
 test('rejects unknown versions and trailing root bits or references', () => {
-    const value: Share = { $: 'Share', schema: { $: 'Schema', data: '' }, payload: { $: 'Payload_none' } };
+    const value: Share = { $: 'Share', schema: { $: 'Schema_tlb', data: '' }, payload: { $: 'Payload_none' } };
     const cell = encodeShareCell(value);
     expect(() =>
         decodeShareCell(beginCell().storeUint(2, 8).storeSlice(cell.beginParse().skip(8)).endCell()),

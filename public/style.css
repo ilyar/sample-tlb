@@ -447,7 +447,7 @@ details[open] > .panel-summary .when-closed {
 .schema-field { container-type: inline-size; }
 .schema-field > .label-row {
     display: grid;
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(32px, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(68px, 1fr);
     column-gap: 12px;
 }
 .schema-controls {
@@ -468,7 +468,7 @@ details[open] > .panel-summary .when-closed {
     flex: none;
 }
 #type-panel > .panel-summary { min-height: 32px; }
-#copy-schema { justify-self: end; }
+.schema-field .panel-actions { justify-self: end; }
 @container (max-width: 315px) {
     .schema-field > .label-row { grid-template-columns: 1fr auto; }
     .schema-controls { grid-column: 1 / -1; grid-row: 2; }
@@ -555,6 +555,7 @@ details[open] > .panel-summary .when-closed {
     display: inline-grid;
     place-items: center;
 }
+.copy-action > :first-child { grid-area: 1 / 1; }
 .copy-action > span {
     grid-area: 1 / 1;
     display: inline-flex;
@@ -674,12 +675,12 @@ details[open] > .panel-summary .when-closed {
     }
 }
 
-.icon-copy {
+.icon-copy, .icon-share {
     width: 32px;
     flex: none;
     padding: 0;
 }
-.icon-copy > .copied-label {
+.icon-copy > .copied-label, .icon-share > .copied-label {
     font-size: 0;
     gap: 0;
 }

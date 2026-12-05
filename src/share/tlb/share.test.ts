@@ -8,7 +8,7 @@ import { bocPayload, payloadText, shareRuntime, encodeShareState, decodeShareSta
 import type { Payload, Share } from './share.d';
 
 function fixture(schema: string, payload: Payload): Share {
-    return { kind: 'Share', schema: { kind: 'Schema', data: schema }, payload };
+    return { kind: 'Share', schema: { kind: 'Schema_tlb', data: schema }, payload };
 }
 
 function dataPayload(data: string): Payload {

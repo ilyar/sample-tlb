@@ -38,7 +38,10 @@
                     <option value="" disabled selected>Sample schemas</option>
                   </select>
                 </div>
-                <button type="button" class="icon-copy" id="copy-schema" aria-label="Copy schema" title="Copy schema"></button>
+                <div class="panel-actions">
+                  <button type="button" class="icon-share" id="share-schema" aria-label="Share schema" title="Copy a link to this schema and cell or Data"><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg></button>
+                  <button type="button" class="icon-copy" id="copy-schema" aria-label="Copy schema" title="Copy schema"></button>
+                </div>
               </div>
               <div class="editor-host" id="abi-editor" role="tabpanel" hidden></div>
               <div class="editor-host" id="schema-editor" role="tabpanel"></div>
@@ -52,7 +55,7 @@
               <div class="label-row">
                 <label for="boc"><img class="format-icon" src="./icon/boc.svg" width="16" height="16" alt="">BoC</label>
                 <div class="panel-actions">
-                  <button type="button" id="share" title="Copy a link to this schema and BoC"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg>Share</span></button>
+                  <button type="button" class="icon-share" id="share" aria-label="Share schema and BoC" title="Copy a link to this schema and BoC"><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg></button>
                   <button type="button" class="icon-copy" id="copy-boc" aria-label="Copy BoC" title="Copy BoC"></button>
                 </div>
               </div>
@@ -78,7 +81,7 @@
                 <span id="data-label"><svg class="format-icon" aria-hidden="true" width="16" height="16"><use href="./iconly.svg#ui-data"></use></svg>Data</span>
                 <div role="tablist" id="data-tabs" aria-label="Data format"></div>
                 <div class="panel-actions">
-                  <button type="button" id="share-data" title="Copy a link to this schema and Data"><span><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg>Share</span></button>
+                  <button type="button" class="icon-share" id="share-data" aria-label="Share schema and Data" title="Copy a link to this schema and Data"><svg aria-hidden="true" width="16" height="16"><use href="./iconly.svg#link"></use></svg></button>
                   <button type="button" class="icon-copy" id="copy-data" aria-label="Copy Data as JSON" title="Copy Data as JSON"></button>
                 </div>
               </div>
