@@ -453,7 +453,7 @@ details[open] > .panel-summary .when-closed {
 .schema-controls {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     gap: 6px;
     min-width: 0;
 }
