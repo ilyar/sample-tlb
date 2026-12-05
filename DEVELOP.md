@@ -121,6 +121,8 @@ bun run build
 
 The build writes the site to `dist`, including its social preview
 
+`bun run build` and `bun run dev` download [ilyar.svg](https://github.com/ilyar/ilyar/blob/main/ilyar.svg) from `main` into `public`, the generated file is ignored by Git and requires network access to refresh
+
 The [release workflow](.github/workflows/release.yml) deploys GitHub Pages after QA, Chromium tests and the build pass, it also mirrors pushes to `main` and publishes the verified artifact to Codeberg
 
 For Codeberg, set `CODEBERG_AUDIENCE` in the GitHub Actions environment `codeberg` to the audience of a Codeberg JWT integration with write access to `ilyar/tlb`

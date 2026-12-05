@@ -22,8 +22,8 @@
     "test:e2e:report": "playwright show-report",
     "test:e2e:install": "playwright install",
     "qa": "bun run lint && bun run test && bun run test:e2e",
-    "dev": "vite --host 127.0.0.1 --logLevel info --clearScreen false",
-    "build": "bun run optimize:svg && tsc && vite build --mode production && node script/render-preview.mjs",
+    "dev": "node script/install-signature.mjs && vite --host 127.0.0.1 --logLevel info --clearScreen false",
+    "build": "node script/install-signature.mjs && bun run optimize:svg && tsc && vite build --mode production && node script/render-preview.mjs",
     "release": "gh workflow run release.yml --ref main",
     "preview": "vite preview"
   },
